@@ -1,0 +1,48 @@
+﻿@model IEnumerable<VaimsSolutionsmvc.Models.Product>
+
+@{
+    ViewBag.Title = "Product List";
+}
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Product List</h4>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+                <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.category)</th>
+                        <th>@Html.DisplayNameFor(model => model.subcategory)</th>
+                        <th>@Html.DisplayNameFor(model => model.name)</th>
+                        <th>@Html.DisplayNameFor(model => model.monthlyamt)</th>
+                        <th>@Html.DisplayNameFor(model => model.yearlyamt)</th>
+                        <th>@Html.DisplayNameFor(model => model.description)</th>
+
+                        <th>Action</th>
+                    </tr>
+                    @foreach (var item in Model)
+                    {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.category)</td>
+                        <td>@Html.DisplayFor(modelItem => item.subcategory)</td>
+                        <td>@Html.DisplayFor(modelItem => item.name)</td>
+                        <td>@Html.DisplayFor(modelItem => item.monthlyamt)</td>
+                        <td>@Html.DisplayFor(modelItem => item.yearlyamt)</td>
+                        <td>@Html.DisplayFor(modelItem => item.description)</td>
+
+                        <td>
+                            @Html.ActionLink(" ", "Edit", new { id = item.id }, new { @class = "btn btn-success btn-sm fa fa-pencil-alt" })
+                            @Html.ActionLink(" ", "Delete", new { id = item.id }, new { @class = "btn btn-danger btn-sm fa fa-trash", onclick = "return confirm('Are you Sure')" })
+                        </td>
+                    </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

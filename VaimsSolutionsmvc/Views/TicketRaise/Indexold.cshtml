@@ -1,0 +1,210 @@
+﻿
+@model VaimsSolutionsmvc.Models.TicketRaise
+
+@{
+    ViewBag.Title = "Index";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arr = [];
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/TicketRaise/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Ticket Raise is Saved Successfully");
+                    var file = $scope.myFile;
+                    var fdata = new FormData();
+                    fdata.append('file', file);
+                    fdata.append("pid", response.data);
+                    $http({
+                        method: "post",
+                        url: "/TicketRaise/ImageSave",
+                        data: fdata,
+                        transformRequest: angular.identity,
+                        headers: { 'Content-Type': undefined }
+                        // dataType: "json",
+                    }).then(function success(response) {
+                        
+                    }, function error(response) {
+                    });
+
+                  
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Ticket Raise already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+        $scope.removeRow = function (index) {
+            //Find the record using Index from Array.
+            //var name = $scope.arr[index].address;
+            if ($window.confirm("Do you want to delete: ")) {
+                //Remove the item from Array using Index.
+                $scope.arr.splice(index, 1);
+            }
+        };
+        $scope.addPerson = function () {
+                var myobj = {
+                    //ledgernamecr: $scope.ledgernamecr,
+                    clientname: $("#clientid option:selected").text(),
+                    productname: $("#productid option:selected").text(),
+                    clientid: $("#clientid").val(),
+                    productid: $("#productid").val(),
+                    startdate: $("#startdate").val(),
+                    issuedate: $("#issuedate").val(),
+                    expirydate: $("#expirydate").val(),
+                    activeuser: $("#activeuser").val()
+                    // narrationcr: $scope.narrationcr
+                }
+            $scope.arr.push(myobj);
+            $scope.clientid = '';
+                $("#clientid").val('');
+                $("#clientid").selectpicker('refresh');
+            $("#clientid").selectpicker('render');
+            $scope.productid = '';
+            $("#productid").val('');
+            $("#productid").selectpicker('refresh');
+            $("#productid").selectpicker('render');
+                // $scope.narrationcr = '';
+            }
+
+    });
+
+    app.directive('fileModel', ['$parse',
+
+        function ($parse) {
+
+            return {
+
+                restrict: 'A',
+
+                link: function (scope, element, attrs) {
+
+                    var model = $parse(attrs.fileModel);
+
+                    var modelSetter = model.assign;
+
+                    element.bind('change', function () {
+
+                        scope.$apply(function () {
+
+                            modelSetter(scope, element[0].files[0]);
+
+                        });
+
+                    });
+
+                }
+
+            };
+
+        }
+
+    ]);
+</script>
+<script>
+    function refresh1() {
+        var id = $("#clientid").val();
+        $.ajax({
+            url: '/TicketRaise/getcgdata',
+            type: "GET",
+            dataType: "JSON",
+            data: { id: id },
+            success: function (pro) {
+                $("#product").html("");
+                $("#product").append($('<option value="">Select</option>'));
+                $.each(pro, function (i, prod) {
+                    $("#product").append($('<option></option>').val(prod.id).html(prod.name));
+                });
+                $("#product").selectpicker('refresh');
+                $("#product").selectpicker('render');
+            }
+        });
+    }
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Ticket</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","Ticketraise")">Ticket List</a></li>
+
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.clientid, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("clientid", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.clientid", @onchange = "refresh1()", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.clientid.$touched && myForm.clientid.$error.required">Client Name Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.product, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("product", new SelectList(Model.productlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", data_ng_model = "reg.product", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.product.$touched && myForm.product.$error.required">Product Name Is Requried</span>
+                        </div>
+
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.photo, htmlAttributes: new { @class = "control-label col-md-6" })
+                            <input type="file" id="photo" file-model="myFile" />
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.remarks, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.remarks, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.remarks", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.remarks.$touched && myForm.remarks.$error.required">Remarks Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.problem, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.problem, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.problem", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.problem.$touched && myForm.problem.$error.required">Problem Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.staff, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("staff", new SelectList(Model.stafflist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", data_ng_model = "reg.staff", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.staff.$touched && myForm.staff.$error.required">Staff Is Requried</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-primary" ng-click="myForm.$valid && savedata()">{{Savebtn}}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+</div></div>      

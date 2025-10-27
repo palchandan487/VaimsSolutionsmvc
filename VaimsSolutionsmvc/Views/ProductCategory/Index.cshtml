@@ -1,0 +1,135 @@
+﻿@model VaimsSolutionsmvc.Models.ProductCategory
+
+@{
+    ViewBag.Title = "Index";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/ProductCategory/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Category is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Category already exist");
+                }
+            }, function error(response) {
+                alert('Opps! Something went wrong!');
+            });
+        };
+        $scope.getdate = function () {
+            $http.get("/ProductCategory/List").then(function success(response) {
+                $scope.arrmode = response.data;
+                console.table(response.data);
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.removeRow = function (id) {
+            if (window.confirm('Are You Sure want to delete?')) {
+                $http({
+                    method: 'Post',
+                    url: '/ProductCategory/Delete',
+                    data: '{id:' + JSON.stringify(id) + '}'
+                }).then(function success(response) {
+                    if (response.data > 0) {
+                        alert('Category is deleted');
+                        window.location.reload();
+                    }
+                    else {
+                        alert('Category is not deleted');
+                    }
+                }, function error(response) {
+                    alert('not deleted');
+                })
+            }
+        };
+        $scope.edit = function (id) {
+            window.location = "/ProductCategory/Edit/" + id;
+        };
+        $scope.getdate();
+    });
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Category</h4>
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="">Category</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="row"ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-6">
+            <div class="card">
+                <form name="myForm">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="mb-3 col-md-12">
+                                @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label col-md-2" })
+                                @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.name", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.name.$touched && myForm.name.$error.required">Name Is Requried</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary w-md" ng-click="savedata()" >{{Savebtn}}</button>
+                        <button class="btn btn-danger w-md" type="reset">Cancel</button>
+                        @*<input type="submit" value="Save" class="btn btn-primary w-md" ng-click="myForm.$valid && savedata()" style="margin-left:200px;margin-bottom:20px" />*@
+                    </div>
+                </form>
+            </div>
+          </div>
+    <div class="col-xl-6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body" style="overflow-x:scroll">
+                        <h4 class="card-title">Category List</h4>
+                        <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                            <tr>
+                                <th>Name</th>
+                                <th>ACTION</th>
+                            </tr>
+                            <tr ng-repeat="a in arrmode">
+                                <td>{{a.name}}</td>
+                                <td>
+                                    <a class="btn btn-xs delete-record" ng-click="removeRow(a.id)"><i class="fa fa-trash"></i></a>
+                                    <a class="btn btn-xs delete-record" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

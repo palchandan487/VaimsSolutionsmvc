@@ -1,0 +1,79 @@
+﻿@model IEnumerable<VaimsSolutionsmvc.Models.ReportInvoice>
+
+@{
+    ViewBag.Title = "Invoice List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="page-content" class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                
+                <div class="card-body">
+                    <h3 class="panel-title"><strong>Report Invoice</strong></h3>
+
+                    @using (Html.BeginForm())
+                    {
+                        <div class="form-group row">
+                            <label class="control-label col-md-1">Invoice No.</label>
+                            <div class="col-md-2">
+                                @Html.Editor("invno", new { htmlAttributes = new { @class = "form-control", @type = "number", @min = "0" } })
+                            </div>
+                            <label class="control-label col-md-1">Date From</label>
+                            <div class="col-md-2">
+                                @Html.Editor("datefrom", new { htmlAttributes = new { @class = "form-control", @type = "date" } })
+                            </div>
+                            <label class="control-label col-md-1">Date To</label>
+                            <div class="col-md-2">
+                                @Html.Editor("dateto", new { htmlAttributes = new { @class = "form-control", @type = "date" } })
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-offset-4 col-md-4">
+                                <input type="submit" value="Search" class="btn btn-success" accesskey="s" title="Search (Alt+S)" />
+                                <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="x" title="Exit (Alt+X)">Exit</a>
+                            </div>
+                        </div>
+                    }
+                    <div class="form-group row">
+                        <div class="col-md-12">
+                            <table class="table table-striped table-bordered table-hover dataTable" id="sample_1" role="grid" aria-describedby="sample_1_info">
+                                <thead class="bg-yellow-light">
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Invoice No</th>
+                                        <th>@Html.DisplayNameFor(model => model.date)</th>
+                                        <th>@Html.DisplayNameFor(model => model.saleledger)</th>
+                                        <th>Party Name</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{int s = 0;}
+                                    @foreach (var item in (IEnumerable<VaimsSolutionsmvc.Models.ReportInvoice>)ViewBag.name)
+                                    {
+                                        <tr>
+                                            <td>@{s++; @s}</td>
+                                            <td>@Html.DisplayFor(modelItem => item.printinvno)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.date)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.saleledger)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.name)</td>
+                                            <td>@Html.DisplayFor(modelItem => item.netamt)</td>
+                                            <td>
+                                                @Html.ActionLink(" ", "Edit", new { id = item.id }, new { @class = "btn btn-success fa fa-pencil", title = "Edit" })
+                                                @Html.ActionLink(" ", "Delete", new { id = item.id }, new { @class = "btn btn-danger fa fa-trash", onclick = "return confirm('Are sure wants to delete?');" })
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>                
+                     

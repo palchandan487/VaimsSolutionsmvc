@@ -1,0 +1,161 @@
+﻿@model ThreadManufacture.Models.Unit
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.Search = function () {
+            $scope.arr = [];
+            var unit = $("#unit").val();
+            $scope.ShowLoader = true;
+            $http.get("/Unit/searchdata?unit=" + unit).then(function success(response) {
+                $scope.arrmode = response.data;
+                $scope.ShowLoader = false;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+                $scope.ShowLoader = false;
+            });
+        }
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/Unit/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Unit is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Unit already exist");
+                }
+            }, function error(response) {
+                alert('Opps! Something went wrong!');
+            });
+        };
+        $scope.getdate = function () {
+            $http.get("/Unit/List").then(function success(response) {
+                $scope.arrmode = response.data;
+                console.table(response.data);
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.removeRow = function (id) {
+            if (window.confirm('Are You Sure want to delete?')) {
+                $http({
+                    method: 'Post',
+                    url: '/Unit/Delete',
+                    data: '{id:' + JSON.stringify(id) + '}'
+                }).then(function success(response) {
+                    if (response.data > 0) {
+                        alert('Unit is deleted');
+                        window.location.reload();
+                    }
+                    else {
+                        alert('Unit is not deleted');
+                    }
+                }, function error(response) {
+                    alert('not deleted');
+                })
+            }
+        };
+        $scope.edit = function (id) {
+            window.location = "/Unit/Edit/" + id;
+        };
+        $scope.getdate();
+    });
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Unit</h4>
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="">Unit</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-6">
+        <div class="card">
+            <form name="myForm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label col-md-2" })
+                            @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.name", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.name.$touched && myForm.name.$error.required">Name Is Requried</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-primary w-md" ng-click="savedata()">{{Savebtn}}</button>
+                    <button class="btn btn-danger w-md" type="reset">Cancel</button>
+                    @*<input type="submit" value="Save" class="btn btn-primary w-md" ng-click="myForm.$valid && savedata()" style="margin-left:200px;margin-bottom:20px" />*@
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body" style="overflow-x:scroll">
+                        <h4 class="card-title">Unit List</h4>
+
+                        <div class="form-group row">
+                            <label class="control-label col-md-2">Unit</label>
+                            <div class="col-md-3">
+                                @Html.DropDownList("unit", new SelectList(Model.unitlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.clientid" })
+                            </div>
+
+                            <div class="col-md-3">
+                                <button class="btn btn-primary" ng-click="Search()">Search</button>
+                                <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="X" title="Exit(ALT+X)">Exit</a>
+                            </div>
+                        </div>
+                        <br />
+                        <table class="table table-bordered dt-responsive nowrap w-100">
+                            <tr>
+                                <th>Name</th>
+                                <th>Action</th>
+                            </tr>
+                            <tr ng-repeat="a in arrmode">
+                                <td>{{a.name}}</td>
+                                <td>
+                                    <a class="btn btn-xs delete-record" ng-click="removeRow(a.id)"><i class="fa fa-trash"></i></a>
+                                    <a class="btn btn-xs delete-record" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

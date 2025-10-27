@@ -1,0 +1,332 @@
+﻿@model VaimsSolutionsmvc.Models.ClientRegistration
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arr = [];
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+            $scope.reg.state = $("#state").val();
+            $http({
+                method: 'POST',
+                url: '/ClientRegistration/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + ',list:' + JSON.stringify($scope.arr) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Client is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Client already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+        
+        $scope.addPerson = function () {
+            if ($("#productid").val() > 0) {
+                var myobj = {
+                    productname: $("#productid option:selected").text(),
+                    packagename: $("#packageid option:selected").text(),
+                    productid: $("#productid").val(),
+                    packageid: $("#packageid").val(),
+                    startdate: $("#startdate1").val(),
+                    issuedate: $("#issuedate1").val(),
+                    expirydate: $("#expirydate1").val(),
+                    frequency: $("#frequency").val(),
+                    amt: $("#amt").val(),
+                    activeuser: $("#activeuser").val(),
+                    clientaccess: $("#clientaccess").val()
+                }
+                $scope.arr.push(myobj);
+                $scope.activeuser = '';
+                $("#packageid").val('');
+                $("#packageid").selectpicker('refresh');
+                $("#packageid").selectpicker('render');
+                $("#productid").val('');
+                $("#productid").selectpicker('refresh');
+                $("#productid").selectpicker('render');
+                $("#startdate1").val('');
+                $("#issuedate1").val('');
+                $("#expirydate1").val('');
+                $("#activeuser").val('');
+                $("#clientaccess").val('');
+            }
+        }
+
+        $scope.removeRow = function (index) {
+            if (window.confirm("Do u want remove this row?")) {
+                $scope.arr.splice(index, 1);
+            }
+        }
+    });
+</script>
+<script>
+    function getpakcagedata() {
+        var pck = $('#packageid').val();
+        $.ajax({
+            url: '/ClientRegistration/Fillpackagedata',
+            type: "GET",
+            dataType: "JSON",
+            data: { pck: pck },
+            success: function (pro) {
+                alert(pro[0].activeuser);
+                $("#activeuser").val(pro[0].activeuser);
+                $("#clientaccess").val(pro[0].clientaccess);
+                $("#amt").val(pro[0].price);
+            }
+        });
+    }
+    function Fillpackage() {
+        var catId = $('#productid').val();
+        
+        $.ajax({
+            url: '/ClientRegistration/Fillpackage',
+            type: "GET",
+            dataType: "JSON",
+            data: { categoryid: catId },
+            success: function (pro) {
+                $("#packageid").html("");
+                $("#packageid").append($('<option value="">Select All</option>'));// clear before appending new list
+                $.each(pro, function (i, prod) {
+                    $("#packageid").append(
+
+                        $('<option></option>').val(prod.id).html(prod.name));
+                });
+                $("#packageid").selectpicker();
+                $("#packageid").selectpicker("render");
+                $("#packageid").selectpicker("refresh");
+            }
+
+        });
+    }
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Client Registration</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","ClientRegistration")">Client Registration List</a></li>
+
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+        
+            <div class="card">
+                <div class="card-body">
+                    <form name="myForm">
+                        <div class="row">
+
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.name", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.name.$touched && myForm.name.$error.required">Name Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.address, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.address, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.address", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.address.$touched && myForm.address.$error.required">Address Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.city, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.city, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.city", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.city.$touched && myForm.city.$error.required">City Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.state, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.DropDownListFor(model => model.state, new SelectList(Model.statelist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.state", data_ng_required = "true" })
+                                <span class="text-danger" ng-show="myForm.state.$touched && myForm.state.$error.required">State Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.pincode, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.pincode, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.pincode", @max = "999999", data_ng_required = "true" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.phoneno, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.phoneno, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.phoneno", @max = "9999999999", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.phoneno.$touched && myForm.phoneno.$error.required">Phone Number Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.whatsappno, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.whatsappno, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.whatsappno", @max = "9999999999" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.gstno, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.gstno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.gstno" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.panno, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.panno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.panno", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.panno.$touched && myForm.panno.$error.required">PAN Number Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.email, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.email, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.email", @type = "email" } })
+                                <span class="text-danger" ng-show="myForm.email.$touched && myForm.email.$error.email">Not a valid email address</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.domainname, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.domainname, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.domainname", data_ng_required = "true" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.databasename, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.databasename, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.databasename", data_ng_required = "true" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.databaseuser, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.databaseuser, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.databaseuser", data_ng_required = "true" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.password, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.password, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.password", data_ng_required = "true", @type = "password" } })
+                            </div>
+                            @*<div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.packagename, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.DropDownListFor(model => model.packagename, new SelectList(Model.packageplanlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.packagename" })
+                        </div>*@
+                        </div>
+                        <h3>Contact Person</h3>
+                        <div class="row">
+
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.contactperson, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.contactperson, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.contactperson", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.contactperson.$touched && myForm.contactperson.$error.required">Contact Person Name Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.personno, htmlAttributes: new { @class = "control-label col-md-8" })
+                                @Html.EditorFor(model => model.personno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.personno", data_ng_required = "true", @type = "number" } })
+                                @*<span class="text-danger" ng-show="myForm.personno.$touched && myForm.personno.$error.required">Contact Person Number Is Requried</span>*@
+                            </div>
+                        </div>
+                        <h3>Add Client Service</h3>
+                        <div class="row">
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Product", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.DropDownList("productid", new SelectList(Model.productlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", @onchange = "Fillpackage()" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+    @Html.Label("Package Name", htmlAttributes: new { @class = "control-label col-md-4" })
+    @Html.DropDownList("packageid", new SelectList(Model.packageplanlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2",@Onchange="getpakcagedata()" })
+</div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Start Date", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("startdate1", new { htmlAttributes = new { @class = "form-control", @type = "date" } })
+                                @Html.ValidationMessage("startdate1", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Issue Date", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("issuedate1", new { htmlAttributes = new { @class = "form-control", @type = "date" } })
+                                @Html.ValidationMessage("issuedate1", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("expirydate", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("expirydate1", new { htmlAttributes = new { @class = "form-control", @type = "date" } })
+                                @Html.ValidationMessage("expirydate1", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Total User", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("activeuser", new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessage("activeuser", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Client Access", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("clientaccess", new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessage("clientaccess", "", new { @class = "text-danger" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("frequency", htmlAttributes: new { @class = "control-label col-md-6" })
+                                @Html.DropDownList("frequency", new List<SelectListItem> {
+                                    new SelectListItem() {Value="", Text="Select"},
+                                    new SelectListItem() {Value="Monthly", Text="Monthly"},
+                                    new SelectListItem() {Value="Quarterly", Text="Quarterly"},
+                                    new SelectListItem() {Value="Yearly", Text="Yearly"},
+                                    new SelectListItem() {Value="One Time",Text="One Time"}
+                                }, new { @class = "form-control select2", data_ng_required = "true", data_ng_model = "reg.frequency" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.Label("Amount", htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("amt", new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.amt", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.amt.$touched && myForm.amt.$error.required">Amount Is Requried</span>
+                            </div>
+                            <div class="col-md-4">
+                                <br />
+                                <button class="btn btn-primary" ng-click="addPerson()">ADD</button>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <table class="table table-responsible" role="grid">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Product</th>
+                                        <th>Package</th>
+                                        <th>Start date</th>
+                                        <th>Issue date</th>
+                                        <th>Expiry date</th>
+                                        <th>Active user</th>
+                                        <th>Client Access</th>
+                                        <th>Frequency</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="a in arr">
+                                        <td>{{$index+1}}</td>
+                                        <td>{{a.productname}}</td>
+                                        <td>{{a.packagename}}</td>
+                                        <td>{{a.startdate}}</td>
+                                        <td>{{a.issuedate}}</td>
+                                        <td>{{a.expirydate}}</td>
+                                        <td>{{a.activeuser}}</td>
+                                        <td>{{a.clientaccess}}</td>
+                                        <td>{{a.frequency}}</td>
+                                        <td>{{a.amt}}</td>
+                                        <td>
+                                            <a class="btn btn-xs delete-record" ng-click="removeRow($index)"><i class="fa fa-trash"></i></a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-md-offset-2 col-md-10">
+                                <button class="btn btn-success" ng-click="savedata()">{{Savebtn}}</button>
+                                <a href="@Url.Action("Index","Dashboard")" class="btn btn-danger">Exit</a>
+                            </div>
+                        </div>
+                    </form>
+                    </div>
+                </div>
+        </div>
+    </div>    

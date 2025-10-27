@@ -1,0 +1,57 @@
+﻿@model VaimsSolutionsmvc.Models.Organization
+
+@{
+    ViewBag.Title = "List Mail Template";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Contact List</h4>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+
+                <h4 class="card-title">Contact</h4>
+                <table class="table table-striped table-bordered table-hover dataTable dtr-inline" id="sample_1" role="grid" aria-describedby="sample_1_info">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Template Name</th>
+                            <th>Email</th>
+                            <th>Phone No.</th>
+                            <th>Mobile No.</th>
+                            <th>Whatsapp No.</th>
+                            <th>Cin No.</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int s = 0;}
+                        @foreach (var item in (IEnumerable<VaimsSolutionsmvc.Models.Organization>)ViewBag.Name)
+                        {
+                            <tr>
+                                <td>@{s++;} @s</td>
+                                <td>@Html.DisplayFor(modelItem => item.organization)</td>
+                                <td>@Html.DisplayFor(modelItem => item.email)</td>
+                                <td>@Html.DisplayFor(modelItem => item.phone)</td>
+                                <td>@Html.DisplayFor(modelItem => item.mobile)</td>
+                                <td>@Html.DisplayFor(modelItem => item.whatsapp)</td>
+                                <td>@Html.DisplayFor(modelItem => item.cinno)</td>
+                                <td>
+                                    @Html.ActionLink(" ", "Edit", new { id = item.id }, new { @class = "btn btn-success btn-sm fas fa-pencil-alt", title = "Edit" })
+                                    @Html.ActionLink(" ", "Delete", new { id = item.id }, new { @class = "btn btn-danger btn-sm fa fa-trash", onclick = "return confirm('Are sure wants to delete?');" })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+

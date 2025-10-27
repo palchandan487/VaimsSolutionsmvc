@@ -1,0 +1,157 @@
+﻿@model VaimsSolutionsmvc.Models.SubCategory
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.getdate = function () {
+            $http.get("/SubCategory/List").then(function success(response) {
+                $scope.arrmode = response.data;
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.getdate();
+        $scope.edit = function (id) {
+            window.location = "/SubCategory/Edit/" + id;
+        };
+        $scope.removeRow = function (id) {
+            if (window.confirm('Are You Sure want to delete?')) {
+                $http({
+                    method: 'Post',
+                    url: '/SubCategory/Delete',
+                    data: '{id:' + JSON.stringify(id) + '}'
+                }).then(function success(response) {
+                    if (response.data > 0) {
+                        alert('Package is deleted');
+                        window.location.reload();
+                    }
+                    else {
+                        alert('Package is not deleted');
+                    }
+                }, function error(response) {
+                    alert('not deleted');
+                })
+            }
+        };
+        $scope.savedata = function () {
+            $scope.reg.categoryid = $("#categoryid").val();
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/SubCategory/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("SubCategory is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("SubCategory already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+
+    });
+</script>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add SubCategory</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","SubCategory")">Product List</a></li>
+
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-6">
+
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.categoryid, htmlAttributes: new { @class = "control-label col-md-8" })
+                            @Html.DropDownListFor(model => model.categoryid, new SelectList(Model.categorylist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.categoryid", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.categoryid.$touched && myForm.categoryid.$error.required">Category Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.subcategoryname, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.subcategoryname, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.subcategoryname", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.subcategoryname.$touched && myForm.subcategoryname.$error.required">subcategoryname Is Requried</span>
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <button class="btn btn-primary" ng-click="savedata()">{{Savebtn}}</button>
+                            <button class="btn btn-danger" type="reset">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body" style="overflow-x:scroll">
+
+                        <h4 class="card-title">Sub Category List</h4>
+                        <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+
+                            <tr>
+                                <th>Category</th>
+                                <th>Sub Category</th>
+                                <th>ACTION</th>
+                            </tr>
+
+                            <tr ng-repeat="a in arrmode">
+                                <td>{{a.categoryid}}</td>
+                                <td>{{a.subcategoryname}}</td>
+                                <td>
+                                    <a class="btn btn-xs delete-record" ng-click="removeRow(a.id)"><i class="fa fa-trash"></i></a>
+                                    <a class="btn btn-xs delete-record" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                                </td>
+
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+﻿@model ThreadManufacture.Models.StockGroup
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div id="page-content">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                    
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model=>model.id)
+                    <div class="form-horizontal bv-form">
+                        <div class="card-body">
+                            <h3><strong>Edit Stock Group</strong></h3>
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.stockgroup, htmlAttributes: new { @class = "control-label col-md-3" })
+                                <div class="col-md-9">
+                                    @Html.EditorFor(model => model.stockgroup, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.stockgroup, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel-footer">
+                            <div class="form-group">
+                                <div class="col-md-12 text-center">
+                                    <input type="submit" value="Update" class="btn btn-success" formaction="@Url.Action("Update","StockGroup")" accesskey="s" title="Save (Alt+S)" />
+                                    <input type="submit" value="Exit" formnovalidate class="btn btn-danger" formaction="@Url.Action("Index","Dashboard")" accesskey="x" title="Exit (Alt+X)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

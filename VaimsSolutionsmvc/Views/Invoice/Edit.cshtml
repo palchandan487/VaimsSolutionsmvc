@@ -1,0 +1,1556 @@
+﻿@using Newtonsoft.Json;
+@model VaimsSolutionsmvc.Models.Invoice
+
+@{
+    ViewBag.Title = "Edit Invoice";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/scripts/angular.js"></script>
+<script src="~/scripts/angular.min.js"></script>
+@*<script src="~/scripts/payment.js"></script>*@
+<script type="text/javascript">
+    // var app = angular.module("TestApp", []);
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+    app.controller("TestCtrl", function ($scope, $http) {
+        $scope.getAllcity = {};
+        $scope.getAllcity1 = {};
+        $scope.getAllcity2 = {};
+        $scope.reg = {};
+        $scope.arr2 = [];
+        $scope.arr = [];
+        $scope.arr1 = [];
+        $scope.arr5 = [];
+        $scope.arr10 = [];
+        $scope.arr11 = [];
+        var edindex = -1;
+        $("#date").focus();
+        $scope.reversecharge = "No";
+
+        $scope.fillamt = function () {
+        //    alert('ss');
+        }
+
+         if (@Model.id!= 0) {
+            $scope.bsid =@Model.id;
+            //$scope.name =@Html.Raw(JsonConvert.SerializeObject(Model.name));
+            $scope.clientname =@Html.Raw(JsonConvert.SerializeObject(Model.name));
+            $scope.saleledger =@Html.Raw(JsonConvert.SerializeObject(Model.saleledger));
+            $scope.placesupply=@Html.Raw(JsonConvert.SerializeObject(Model.placesupply));
+            $scope.date =@Html.Raw(JsonConvert.SerializeObject(Model.date));
+            $scope.narration =@Html.Raw(JsonConvert.SerializeObject(Model.remarks));
+            $scope.vouchertype = @Html.Raw(JsonConvert.SerializeObject(Model.vouchername));
+            $scope.reversecharge = @Html.Raw(JsonConvert.SerializeObject(Model.reversecharge));
+        };
+
+        $scope.getplacesupply = function () {
+
+        };
+
+
+        $scope.dropdownbind1 = function () {
+            $.post("@Url.Action("LedgerDropdownbind", "Sales")",
+                {
+                    // date: $("#date").val()
+                },
+                function (city) {
+                    if (city == 0) {
+                        //alert('Invalid Finacial Date');
+                    }
+                    else {
+                        $("#name").html(""); // clear before appending new list
+                        $("#name").append($('<option>Select</option>'));
+                        angular.forEach(city.data1, function (item) {
+                            $("#name").append($('<option></option>').val(item.ledgername).html(item.ledgername));
+                        });
+                        //$("#productcode").append($('<option>Add New Item</option>'));
+                        $("#name").selectpicker('refresh');
+                        $("#name").selectpicker('render');
+
+                        $("#saleledger").html(""); // clear before appending new list
+                        $("#saleledger").append($('<option>Select</option>'));
+                        angular.forEach(city.data2, function (item) {
+                            $("#saleledger").append($('<option></option>').val(item.ledgername).html(item.ledgername));
+                        });
+                        //$("#productcode").append($('<option>Add New Item</option>'));
+                        $("#saleledger").selectpicker('refresh');
+                        $("#saleledger").selectpicker('render');
+                    }
+                });
+        };
+         $scope.dropdownbind3 = function () {
+            $.post("@Url.Action("LedgerDropdownbind1", "Sales")",
+                {
+                    // date: $("#date").val()
+                },
+                function (city) {
+                    if (city == 0) {
+                        //alert('Invalid Finacial Date');
+                    }
+                    else {
+                        $("#ledgereffect").html(""); // clear before appending new list
+                        $("#ledgereffect").append($('<option>Select</option>'));
+                        angular.forEach(city, function (item) {
+                            $("#ledgereffect").append($('<option></option>').val(item.ledgername).html(item.ledgername));
+                        });
+                        $("#ledgereffect").selectpicker('refresh');
+                        $("#ledgereffect").selectpicker('render');
+                    }
+                });
+        };
+
+        $scope.saleitemClick = function () {
+            $http.get("/Invoice/editsalesitemdata?billno=" + @Model.id).then(function success(response) {
+                $scope.arr = response.data;
+                var tb = 0, cg = 0, sg = 0, ig = 0, gt = 0;
+                angular.forEach($scope.arr, function (item) {
+                    tb += parseFloat(item.amount);
+                    cg += parseFloat(item.cgstamt)
+                    sg += parseFloat(item.sgstamt);
+                    ig += parseFloat(item.igstamt);
+                    gt += parseFloat(item.amount);
+                });
+
+                var gac = 0;
+                angular.forEach($scope.arr5, function (item) {
+                    if (item.actype == "Dr") {
+                        gt -= parseFloat(item.amt);
+                        gac -= parseFloat(item.amt);
+                        cg -= parseFloat(item.cgstamt);
+                        sg -= parseFloat(item.sgstamt);
+                        ig -= parseFloat(item.igstamt);
+                    }
+                    else {
+                        gt += parseFloat(item.amt);
+                        gac += parseFloat(item.amt);
+                        cg += parseFloat(item.cgstamt);
+                        sg += parseFloat(item.sgstamt);
+                        ig += parseFloat(item.igstamt);
+                    }
+                });
+                gt += cg + sg + ig;
+                $scope.gross = tb;
+                $scope.accountingross = gac;
+                $scope.totalcgst = cg;
+                $scope.totalsgst = sg;
+                $scope.totaligst = ig;
+                $scope.grandtotal = gt;
+            });
+        };
+        $scope.saleitemClick();
+
+        $scope.saleaccountClick = function () {
+               $http.get("/Invoice/editsalesaccountdata?billno=" + @Model.id).then(function success(response) {
+                $scope.arr5 = response.data;
+
+                var tb = 0, cg = 0, sg = 0, ig = 0, gt = 0;
+                angular.forEach($scope.arr, function (item) {
+                    tb += parseFloat(item.amount);
+                    cg += parseFloat(item.cgstamt)
+                    sg += parseFloat(item.sgstamt);
+                    ig += parseFloat(item.igstamt);
+                    gt += parseFloat(item.amount);
+                });
+                var gac = 0;
+                angular.forEach($scope.arr5, function (item) {
+                    if (item.actype == "Dr") {
+                        gt -= parseFloat(item.amt);
+                        gac -= parseFloat(item.amt);
+                        cg -= parseFloat(item.cgstamt);
+                        sg -= parseFloat(item.sgstamt);
+                        ig -= parseFloat(item.igstamt);
+                    }
+                    else {
+                        gt += parseFloat(item.amt);
+                        gac += parseFloat(item.amt);
+                        cg += parseFloat(item.cgstamt);
+                        sg += parseFloat(item.sgstamt);
+                        ig += parseFloat(item.igstamt);
+                    }
+
+
+                });
+                gt += cg + sg + ig;
+                $scope.accountingross = gac;
+                $scope.totalcgst = cg;
+                $scope.totalsgst = sg;
+                $scope.totaligst = ig;
+                $scope.grandtotal = gt;
+
+                $scope.ledgeramt = '';
+                $scope.ledgercgst = '';
+                $scope.ledgersgst = '';
+                $scope.ledgerigst = '';
+            });
+        };
+        $scope.saleaccountClick();
+
+        $scope.addPerson = function () {
+            if ($("#service option:selected").text() != "Select" && $scope.amount > 0) {
+                if ($scope.discount == null)
+                    $scope.discount = 0;
+                if ($scope.cgst == null)
+                    $scope.cgst = 0;
+                if ($scope.sgst == null)
+                    $scope.sgst = 0;
+                if ($scope.igst == null)
+                    $scope.igst = 0;
+                if ($scope.cgstamt == null || $scope.cgstamt == "")
+                    $scope.cgstamt = 0;
+                if ($scope.sgstamt == null || $scope.sgstamt == "")
+                    $scope.sgstamt = 0;
+                if ($scope.igstamt == null || $scope.igstamt == "")
+                    $scope.igstamt = 0;
+
+                if (edindex == -1) {
+                    var myobj = {
+                        servicecategory: $("#servicecategory").val(),
+                        servicetype: $("#servicetype option:selected").text(),
+                        printname: $scope.printname,
+                        serviceremarks: $scope.serviceremarks,
+                        servicefee: $scope.servicefee,
+                        discount: $scope.discount,
+                        amount:$scope.amount,
+                        cgst: $scope.cgst,
+                        sgst: $scope.sgst,
+                        igst: $scope.igst,
+                        cgstamt: $scope.cgstamt,
+                        sgstamt: $scope.sgstamt,
+                        igstamt: $scope.igstamt
+                    }
+                    $scope.arr.push(myobj);
+                }
+                else {
+                    // $scope.arr.splice(edindex, 1);
+                    $scope.arr[edindex].servicecategory = $("#servicecategory").val();
+                    if ($("#servicetype option:selected").text() != "")
+                        $scope.arr[edindex].servicetype = $("#servicetype option:selected").text();
+                    $scope.arr[edindex].printname = $scope.printname;
+                    $scope.arr[edindex].servicefee = $scope.servicefee;
+                    $scope.arr[edindex].serviceremarks = $scope.serviceremarks;
+                    $scope.arr[edindex].discount = $scope.discount;
+                    $scope.arr[edindex].amount = $scope.amount;
+                    $scope.arr[edindex].cgst = $scope.cgst;
+                    $scope.arr[edindex].sgst = $scope.sgst;
+                    $scope.arr[edindex].igst = $scope.igst;
+                    $scope.arr[edindex].cgstamt = $scope.cgstamt;
+                    $scope.arr[edindex].sgstamt = $scope.sgstamt;
+                    $scope.arr[edindex].igstamt = $scope.igstamt;
+                }
+                edindex = -1;
+                $scope.servicefee = '';
+                $scope.serviceremarks = '';
+                $scope.printname = '';
+                $scope.discount = '';
+                $scope.amount = '';
+                $scope.cgst = '';
+                $scope.sgst = '';
+                $scope.igst = '';
+                $scope.cgstamt = '';
+                $scope.sgstamt = '';
+                $scope.igstamt = '';
+                $scope.gstclassification = '';
+
+                var tb = 0, cg = 0, sg = 0, ig = 0, gt = 0, gac = 0, bcg = 0, big = 0, bsg = 0;
+                angular.forEach($scope.arr, function (item) {
+                    tb += (parseFloat(item.amount));
+                    cg += parseFloat(item.cgstamt);
+                    sg += parseFloat(item.sgstamt);
+                    ig += parseFloat(item.igstamt);
+                    gt += (parseFloat(item.amount)) ;
+                });
+                angular.forEach($scope.arr5, function (item) {
+                    if (item.actype == "Cr") {
+                        gac += parseFloat(item.amt);
+                        bcg += parseFloat(item.cgstamt);
+                        bsg += parseFloat(item.sgstamt);
+                        big += parseFloat(item.igstamt);
+                    }else {
+                        gac -= parseFloat(item.amt);
+                        bcg -= parseFloat(item.cgstamt);
+                        bsg -= parseFloat(item.sgstamt);
+                        big -= parseFloat(item.igstamt);
+                    }
+                });
+
+                $scope.accountingross = gac;
+                $scope.gross = tb;
+                $scope.totalcgst = cg + bcg;
+                $scope.totalsgst = sg + bsg;
+                $scope.totaligst = ig + big;
+                $scope.grandtotal = gac + tb + parseFloat($scope.totalcgst) + parseFloat($scope.totalsgst) + parseFloat($scope.totaligst);
+                $scope.productname = "";
+                $("#servicecategory").val("");
+                $("#servicecategory").selectpicker('refresh');
+                $("#servicecategory").selectpicker('render');
+                $("#servicetype").val("");
+                $("#servicetype").selectpicker('refresh');
+                $("#servicetype").selectpicker('render');
+            }
+        };
+
+        $scope.addPerson1 = function () {
+            if ($("#ledgereffect option:selected").text() != "" && $scope.ledgeramt > 0 && $("#ledgereffect option:selected").text() !="Add New Item") {
+                if ($scope.ledgercgst == null || $scope.ledgercgst=='')
+                    $scope.ledgercgst = 0;
+                if ($scope.ledgersgst == null || $scope.ledgersgst == '')
+                    $scope.ledgersgst = 0;
+                if ($scope.ledgerigst == null || $scope.ledgerigst == '')
+                    $scope.ledgerigst = 0;
+                if ($scope.ledgercgstamt == null || $scope.ledgercgstamt == "")
+                    $scope.ledgercgstamt = 0;
+                if ($scope.ledgersgstamt == null || $scope.ledgersgstamt == "")
+                    $scope.ledgersgstamt = 0;
+                if ($scope.ledgerigstamt == null || $scope.ledgerigstamt == "")
+                    $scope.ledgerigstamt = 0;
+                var myobj = {
+                    ledgername: $("#ledgereffect option:selected").text(),
+                    actype: $("#optype").val(),
+                    amt: $scope.ledgeramt,
+                    cgst: $scope.ledgercgst,
+                    sgst: $scope.ledgersgst,
+                    igst: $scope.ledgerigst,
+                    cgstamt: $scope.ledgercgstamt,
+                    sgstamt: $scope.ledgersgstamt,
+                    igstamt: $scope.ledgerigstamt
+                }
+                $scope.arr5.push(myobj);
+
+                var xgross = 0, xac = 0, xigst = 0, xcgst = 0, xsgst = 0,xgt=0;
+
+                angular.forEach($scope.arr, function (item) {
+                    xgross += parseFloat(item.amount);
+                    xigst += parseFloat(item.igstamt);
+                    xcgst += parseFloat(item.cgstamt);
+                    xsgst += parseFloat(item.sgstamt);
+                    //xgt += xgross + xigst + xcgst + xsgst;
+                });
+
+
+                var cg1 = 0, sg1 = 0, ig1 = 0, gt = 0;
+                angular.forEach($scope.arr5, function (item) {
+                    if (item.actype == "Cr") {
+                        gt += parseFloat(item.amt);
+                        cg1 += parseFloat(item.cgstamt);
+                        sg1 += parseFloat(item.sgstamt);
+                        ig1 += parseFloat(item.igstamt);
+
+                    } else {
+                        gt -= parseFloat(item.amt);
+                        cg1 -= parseFloat(item.cgstamt);
+                        sg1 -= parseFloat(item.sgstamt);
+                        ig1 -= parseFloat(item.igstamt);
+                    }
+
+
+                    //cg1 = 0;
+                    //sg1 = 0;
+                    //ig1 = 0;
+
+
+                });
+
+                $scope.totalcgst = cg1 + xcgst;
+                $scope.totalsgst = sg1 + xsgst;
+                $scope.totaligst = ig1 + xigst;
+                $scope.accountingross = gt;
+
+                xgt = parseFloat(xgross) + parseFloat(gt) + parseFloat($scope.totalcgst) + parseFloat($scope.totalsgst) + parseFloat($scope.totaligst);
+                $scope.grandtotal = xgt;
+
+                //$scope.totalcgst = parseFloat($scope.totalcgst)+ cg1;
+                //$scope.totalsgst = parseFloat($scope.totalsgst) + sg1;
+                //$scope.totaligst = parseFloat($scope.totaligst) + ig1;
+                //$scope.accountingross = gt;
+
+                //var t1 = 0;
+                //var t = $scope.gross;
+                //t1 = parseFloat(t) + parseFloat(gt) + parseFloat($scope.totalcgst) + parseFloat($scope.totalsgst) + parseFloat($scope.totaligst);
+                //$scope.grandtotal = t1;
+
+                $scope.ledgeramt = '';
+                $scope.ledgercgst = '';
+                $scope.ledgersgst = '';
+                $scope.ledgerigst = '';
+                $scope.ledgercgstamt = '';
+                $scope.ledgersgstamt = '';
+                $scope.ledgerigstamt = '';
+                $("#ledgereffect").val("");
+                $("#ledgereffect").selectpicker('refresh');
+                $("#ledgereffect").selectpicker('render');
+            }
+        };
+
+        $scope.removeRow = function (index) {
+            $scope.arr.splice(index, 1);
+            var tb = 0, cg = 0, sg = 0, ig = 0, gt = 0;
+            angular.forEach($scope.arr, function (item) {
+                tb += parseFloat(item.amount);
+                cg += parseFloat(item.cgstamt);
+                sg += parseFloat(item.sgstamt);
+                ig += parseFloat(item.igstamt);
+            });
+
+            var cg1 = 0, sg1 = 0, ig1 = 0, gac = 0;
+            angular.forEach($scope.arr5, function (item) {
+
+                if (item.actype == "Cr") {
+                    cg1 += parseFloat(item.cgstamt);
+                    sg1 += parseFloat(item.sgstamt);
+                    ig1 += parseFloat(item.igstamt);
+                    gac += parseFloat(item.amt);
+                } else {
+                    cg1 -= parseFloat(item.cgstamt);
+                    sg1 -= parseFloat(item.sgstamt);
+                    ig1 -= parseFloat(item.igstamt);
+                    gac -= parseFloat(item.amt);
+                }
+            });
+
+            $scope.gross = tb;
+            $scope.accountingross = gac;
+            $scope.totalcgst = cg + cg1;
+            $scope.totalsgst = sg + sg1;
+            $scope.totaligst = ig + ig1;
+            gt = tb + gac + parseFloat($scope.totalcgst) + parseFloat($scope.totalsgst) + parseFloat($scope.totaligst);
+            $scope.grandtotal = gt;
+            //}
+        };
+
+        $scope.removeRow2 = function (index) {
+            $scope.arr5.splice(index, 1);
+            var tb = 0, cg = 0, sg = 0, ig = 0, gt = 0,q=0;
+            angular.forEach($scope.arr, function (item) {
+                q = parseFloat(item.amount);
+                tb += parseFloat(q);
+                cg += parseFloat(q) * parseFloat(item.cgst) / 100;
+                sg += parseFloat(q) * parseFloat(item.sgst) / 100;
+                ig += parseFloat(q) * parseFloat(item.igst) / 100;
+            });
+            var cg1 = 0, sg1 = 0, ig1 = 0,gac=0;
+            angular.forEach($scope.arr5, function (item) {
+
+                if (item.actype == "Cr") {
+
+                   // gt += parseFloat(item.amt);
+                    cg1 += parseFloat(item.cgstamt);
+                    sg1 += parseFloat(item.sgstamt);
+                    ig1 += parseFloat(item.igstamt);
+                    gac += parseFloat(item.amt);
+                } else {
+                   // gt -= parseFloat(item.amt);
+                    cg1 -= parseFloat(item.cgstamt);
+                    sg1 -= parseFloat(item.sgstamt);
+                    ig1 -= parseFloat(item.igstamt);
+                    gac -= parseFloat(item.amt);
+                }
+
+
+            });
+            $scope.gross = tb;
+            $scope.accountingross = gac;
+            $scope.totalcgst = cg+cg1;
+            $scope.totalsgst = sg+sg1;
+            $scope.totaligst = ig + ig1;
+            gt = tb + gac + parseFloat($scope.totalcgst) + parseFloat($scope.totalsgst) + parseFloat($scope.totaligst);
+            $scope.grandtotal = gt;
+        };
+
+        $scope.removeRow1 = function (index) {
+            $scope.arr1.splice(index, 1);
+        };
+
+        $scope.enabledEdit = [];
+        $scope.editInventory = function (index) {
+            $scope.enabledEdit[index] = true;
+            edindex = index;
+            $("#servicecategory").val($scope.arr[index].servicecategory);
+            $("#servicetype").val($scope.arr[index].servicetype);
+            $scope.printname = $scope.arr[index].printname;
+            $scope.servicefee = $scope.arr[index].servicefee;
+            $scope.serviceremarks = $scope.arr[index].serviceremarks;
+            $scope.discount = $scope.arr[index].discount;
+            $scope.amount = $scope.arr[index].amount;
+            $scope.cgst = $scope.arr[index].cgst;
+            $scope.sgst = $scope.arr[index].sgst;
+            $scope.igst = $scope.arr[index].igst;
+            $scope.cgstamt = $scope.arr[index].cgstamt;
+            $scope.sgstamt = $scope.arr[index].sgstamt;
+            $scope.igstamt = $scope.arr[index].igstamt;
+            $("#servicetype").selectpicker('refresh');
+            $("#servicetype").selectpicker('render');
+        };
+        $scope.cancelInventory = function () {
+            edindex = -1;
+            $scope.servicefee = '';
+            $scope.serviceremarks = '';
+            $scope.discount = '';
+            $scope.amount = '';
+            $scope.cgst = '';
+            $scope.sgst = '';
+            $scope.igst = '';
+            $scope.cgstamt = '';
+            $scope.sgstamt = '';
+            $scope.igstamt = '';
+            $scope.gstclassification = '';
+            $("#servicecategory").val("");
+            $("#servicecategory").selectpicker('refresh');
+            $("#servicecategory").selectpicker('render');
+            $("#servicetype").val("");
+            $("#servicetype").selectpicker('refresh');
+            $("#servicetype").selectpicker('render');
+        };
+
+            $scope.savePerson = function () {
+                $scope.reg.name = $("#clientname").val();
+                $scope.reg.vouchername = $("#vouchertype option:selected").text();
+                $scope.reg.date = $("#date").val();
+                $scope.reg.saleledger= $scope.saleledger;
+                $scope.reg.remarks=$scope.narration;
+                $scope.reg.vouchername= $("#vouchertype option:selected").text();
+                $scope.reg.reversecharge= $("#reversecharge").val();
+                $scope.reg.placesupply = $("#placesupply").val();
+                $scope.reg.netamt = $scope.grandtotal;
+                $scope.reg.id =@Model.id;
+                $scope.reg.billno=@Model.billno;
+            $http({
+                method: "POST",
+                url: '/Invoice/UpdatePerson',
+                data: '{ls1:' + JSON.stringify($scope.reg) + ',ls:' + JSON.stringify($scope.arr) + ',ls2:' + JSON.stringify($scope.arr5) + '}'
+            }).then(function (result) {
+
+                if (result.data > 0) {
+                    //var r = confirm("Do You Want To Print?");
+                    //if (r == true)
+                    //    window.open("/Invoice/Download_PDF2?invno=" + result.data + " ", "_blank");
+
+                    alert("Data Saved Successfully. Invoice No is: " + result.data);
+                    window.location.href = "/Invoice/List";
+                }
+            });
+        };
+
+        $scope.savePerson2 = function () {
+            if ($scope.pledgername != "") {
+                var ld = {
+                    ledgername: $scope.pledgername,
+                    aliasname: $scope.aliasname,
+                    groupname: $("#groupname option:selected").text(),
+                    address: $scope.address,
+                    city: $scope.city,
+                    state: $("#state option:selected").text(),
+                    pincode: $scope.pincode,
+                    gstin: $scope.gstin,
+                    panno: $scope.panno,
+                    accountholdername: $scope.accountholdername,
+                    ifsc: $scope.ifsc,
+                    bankbranch: $scope.bankbranch,
+                    opbal: $scope.lopbal,
+                    optype: $("#loptype option:selected").text()
+                };
+                $scope.arr11.push(ld);
+                //var TestData = TestService.AddPer2($scope.arr11);
+                //TestData.then(function (msg) {
+                $http({
+                    method: "POST",
+                    url: '/Invoice/AddPerson2',
+                    data: '{ls:' + JSON.stringify($scope.arr11) + '}'
+                }).then(function (result) {
+                    if (result.data) {
+                        alert("Data Saved Successfully");
+                    }
+
+                    //$scope.punchdata[index].id = city.data;
+                });
+                    $scope.arr11 = [];
+                    $scope.pledgername = '';
+                    $scope.aliasname = '';
+                    $scope.address = '';
+                    $scope.city = '';
+                    $scope.pincode = '';
+                    $scope.prate = '';
+                    $scope.gstin = '';
+                    $scope.panno = '';
+                    $scope.accountholdername = '';
+                    $scope.ifsc = '';
+                    $scope.bankbranch = '';
+                    $scope.lopbal = '';
+                    $scope.dropdownbind1();
+                    $('#responsive').modal('hide');
+                    // alert('Data Saved');
+                    //window.location.pathname = 'Workflow/Index';
+                    //  alert(msg.data);
+              //  }, function () {
+                //    alert('Error In Adding Person');
+                //});
+            }
+        };
+
+        $scope.savePerson3 = function () {
+            if ($scope.pledgername != "") {
+                var ld = {
+                    ledgername: $scope.apledgername,
+                    aliasname: $scope.aaliasname,
+                    groupname: $("#agroupname option:selected").text(),
+                    address: $scope.aaddress,
+                    city: $scope.acity,
+                    state: $("#astate option:selected").text(),
+                    pincode: $scope.apincode,
+                    gstin: $scope.agstin,
+                    panno: $scope.apanno,
+                    accountholdername: $scope.aaccountholdername,
+                    ifsc: $scope.aifsc,
+                    bankbranch: $scope.abankbranch,
+                    opbal: $scope.alopbal,
+                    optype: $("#aloptype option:selected").text()
+                };
+                $scope.arr11.push(ld);
+               // var TestData = TestService.AddPer2($scope.arr11);
+                //TestData.then(function (msg) {
+                $http({
+                    method: "POST",
+                    url: '/Invoice/AddPerson2',
+                    data: '{ls:' + JSON.stringify($scope.arr11) + '}'
+                }).then(function (result) {
+                    if (result.data) {
+                        alert("Data Saved Successfully");
+                    }
+
+                    //$scope.punchdata[index].id = city.data;
+                });
+                    $scope.arr11 = [];
+                    $scope.apledgername = '';
+                    $scope.aaliasname = '';
+                    $scope.aaddress = '';
+                    $scope.acity = '';
+                    $scope.apincode = '';
+                    $scope.aprate = '';
+                    $scope.agstin = '';
+                    $scope.apanno = '';
+                    $scope.aaccountholdername = '';
+                    $scope.aifsc = '';
+                    $scope.abankbranch = '';
+                    $scope.alopbal = '';
+                    $scope.dropdownbind3();
+                    $('#responsive3').modal('hide');
+                    // alert('Data Saved');
+                    //window.location.pathname = 'Workflow/Index';
+                    //  alert(msg.data);
+                //}, function () {
+                  //  alert('Error In Adding Person');
+                //});
+            }
+        };
+        $scope.data = function () {
+            //var oid = $("#organization").val();
+            var cid = $("#clientname").val();
+            $scope.placesupply = "";
+            $http.get("/Invoice/getstate?cid=" + cid).then(function success(response) {
+                if (response.data != "") {
+                    $scope.placesupply = response.data;
+                    //$("#placesupply").selectpicker('refresh');
+                    //$("#placesupply").selectpicker('render');
+                }
+            });
+
+        };
+        $scope.getgst = function () {
+            if ($scope.productcode == "Add New Item") {
+                $('#responsive1').modal('toggle');
+            }
+            else {
+                //var getAllcity = TestService.Getcity();
+                //getAllcity.then(function (city) {
+                var name = $("#name").val();
+                var pname = $("#placesupply").val();
+                var saleledger = $("#saleledger").val();
+                var reversecharge = $("#reversecharge").val();
+                var productid = $("#productname").val();
+
+                // return $http.get("/Sales/GetGST?name=" + name + "&productname=" + pname + "&reversecharge=" + reversecharge);
+                if (name != "") {
+                    $http.get("/Invoice/GetGST?name=" + name + "&lname=" + pname + "&saleledger=" + saleledger + "&reversecharge=" + reversecharge + "&productid=" + productid).then(function success(response) {
+                        $scope.getAllcity = response.data;
+                        console.table($scope.getAllcity);
+                    }, function response(error) {
+                        alert("oopssss");
+                    });
+                }
+                    //alert(JSON.stringify(city.data.data1));
+
+                    //$("#placesupply").val(city.data.data3.replace("\"", ""));
+                    $("#placesupply").selectpicker('refresh');
+                    $("#placesupply").selectpicker('render');
+
+                $scope.unitname = $scope.getAllcity.data1.unitname;
+                $scope.mrp = $scope.getAllcity.data1.rate;
+                $scope.rate = $scope.getAllcity.data1.rate;
+
+                if ($scope.getAllcity.data2 == 1) {
+                        $scope.igst = 0;
+                        $scope.cgst = $scope.getAllcity.data1.cgst;
+                        $scope.sgst = $scope.getAllcity.data1.sgst;
+                        $scope.cgstamt = 0;
+                        $scope.sgstamt = 0;
+                        $scope.igstamt = 0;
+                    }
+                    else {
+                    $scope.igst = $scope.getAllcity.data1.igst;
+                        $scope.cgst = 0;
+                        $scope.sgst = 0;
+                        $scope.cgstamt = 0;
+                        $scope.sgstamt = 0;
+                        $scope.igstamt = 0;
+                    }
+                    if ($("#reversecharge").val() == "Yes") {
+                        $scope.igst = 0;
+                        $scope.cgst = 0;
+                        $scope.sgst = 0;
+                        $scope.cgstamt = 0;
+                        $scope.sgstamt = 0;
+                        $scope.igstamt = 0;
+                    }
+                //}, function () {
+                   // alert('Records not found');
+                //});
+            }
+        };
+        $scope.getgst5 = function () {
+            //var getAllcity = TestService.Getcity5();
+            //getAllcity.then(function (city) {
+            var name = $("#name").val();
+            var pname = $("#productname").val();
+            var gstname = $("#gstclassification").val();
+            // return $http.get("/Sales/GetGST?name=" + name + "&productname=" + pname + "&reversecharge=" + reversecharge);
+            if (name != "") {
+                $http.get("/Invoice/GetGST5?name=" + name + "&productname=" + pname + "&gstclassification=" + gstname).then(function success(response) {
+                    $scope.getAllcity2 = response.data;
+                    console.table($scope.getAllcity2);
+                });
+            }
+                //alert(JSON.stringify(city.data.data1));
+            if ($scope.getAllcity2.data2 == 1) {
+                    $scope.igst = 0;
+                    $scope.cgst = $scope.getAllcity2.data1.cgst;
+                    $scope.sgst = $scope.getAllcity2.data1.sgst;
+                    $scope.cgstamt = 0;
+                    $scope.sgstamt = 0;
+                    $scope.igstamt = 0;
+                }
+            else if ($scope.getAllcity2.data2 == 0) {
+                $scope.igst = $scope.getAllcity2.data1.igst;
+                    $scope.cgst = 0;
+                    $scope.sgst = 0;
+                    $scope.cgstamt = 0;
+                    $scope.sgstamt = 0;
+                    $scope.igstamt = 0;
+                }
+                else {
+                    $scope.igst = 0;
+                    $scope.cgst = 0;
+                    $scope.sgst = 0;
+                    $scope.cgstamt = 0;
+                    $scope.sgstamt = 0;
+                    $scope.igstamt = 0;
+                }
+                $scope.fillgstamt();
+            //}, function () {
+                //alert('Records not found');
+            //});
+        };
+        $scope.getgst1 = function () {
+            //var getAllcity = TestService.Getcity1();
+            //getAllcity.then(function (city) {
+            var name = $("#name").val();
+            var pname = $("#ledgereffect").val();
+            // return $http.get("/Sales/GetGST?name=" + name + "&productname=" + pname + "&reversecharge=" + reversecharge);
+            if (name != "") {
+                $http.get("/Invoice/GetGST1?name=" + name + "&ledger=" + pname).then(function success(response) {
+                    $scope.getAllcity1 = response.data;
+                    console.table($scope.getAllcity1);
+                });
+            }
+                //alert(JSON.stringify(city.data.data1));
+            if ($scope.getAllcity1.data2 == 1) {
+                    $scope.ledgerigst = 0;
+                    $scope.ledgercgst = $scope.getAllcity1.data1.cgst;
+                    $scope.ledgersgst = $scope.getAllcity1.data1.sgst;
+                    $scope.ledgercgstamt = 0;
+                    $scope.ledgersgstamt = 0;
+                    $scope.ledgerigstamt = 0;
+                }
+                else {
+                $scope.ledgerigst = $scope.getAllcity1.data1.igst;
+                    $scope.ledgercgst = 0;
+                    $scope.ledgersgst = 0;
+                    $scope.ledgercgstamt = 0;
+                    $scope.ledgersgstamt = 0;
+                    $scope.ledgerigstamt = 0;
+                }
+            //}, function () {
+              //  alert('Records not found');
+            //});
+        };
+        $scope.fillgstamt = function () {
+            if ($scope.discount == null || $scope.discount=="undefined")
+                $scope.discount = 0;
+            var disc = parseFloat($scope.servicefee);
+            $scope.amount = disc - (disc * $scope.discount/100);
+            if ($("#reversecharge").val() == "No") {
+                if ($scope.igst != null && $scope.igst != "") {
+                    $scope.igstamt = parseFloat($scope.amount) * parseFloat($scope.igst) / 100;
+                    $scope.cgstamt = 0;
+                    $scope.sgstamt = 0;
+                    $scope.cgst = 0;
+                    $scope.sgst = 0;
+                }
+                if ($scope.cgst != null && $scope.cgst != "") {
+                    $scope.cgstamt = parseFloat($scope.amount) * parseFloat($scope.cgst) / 100;
+                    $scope.sgstamt = parseFloat($scope.amount) * parseFloat($scope.cgst) / 100;
+                    $scope.sgst = $scope.cgst;
+                    $scope.igstamt = 0;
+                    $scope.igst = 0;
+                }
+            }
+
+        }
+        $scope.fillgstamt11 = function () {
+            if ($scope.discount == null || $scope.discount == "undefined")
+                $scope.discount = 0;
+            var disc = parseFloat($scope.servicefee);
+            $scope.amount = disc - (disc * $scope.discount / 100);
+
+            if ($("#reversecharge").val() == "No") {
+                if ($scope.igst != null && $scope.igst != "") {
+                    $scope.igstamt = parseFloat($scope.amount) * parseFloat($scope.igst) / 100;
+                    $scope.cgstamt = 0;
+                    $scope.sgstamt = 0;
+                    $scope.cgst = 0;
+                    $scope.sgst = 0;
+                }
+            }
+
+        }
+        $scope.fillgstamt12 = function () {
+            if ($scope.discount == null || $scope.discount == "undefined")
+                $scope.discount = 0;
+            var disc = parseFloat($scope.servicefee);
+            $scope.amount = disc - (disc * $scope.discount / 100);
+
+            if ($("#reversecharge").val() == "No") {
+                if ($scope.cgst != null && $scope.cgst != "") {
+                    $scope.cgstamt = parseFloat($scope.amount) * parseFloat($scope.cgst) / 100;
+                    $scope.sgstamt = parseFloat($scope.amount) * parseFloat($scope.cgst) / 100;
+                    $scope.sgst = $scope.cgst;
+                    $scope.igstamt = 0;
+                    $scope.igst = 0;
+                }
+            }
+
+        }
+        $scope.fillgstamt1 = function () {
+            var q = parseFloat($scope.ledgeramt);
+            if ($("#reversecharge").val() == "No") {
+                if ($scope.ledgercgst != null && $scope.ledgercgst != "")
+                    $scope.ledgercgstamt = parseFloat(q) * parseFloat($scope.ledgercgst) / 100;
+                else
+                    $scope.ledgercgstamt = 0;
+                if ($scope.ledgersgst != null && $scope.ledgersgst != "")
+                    $scope.ledgersgstamt = parseFloat(q) * parseFloat($scope.ledgersgst) / 100;
+                else
+                    $scope.ledgersgstamt = 0
+                if ($scope.ledgerigst != null && $scope.ledgerigst != "")
+                    $scope.ledgerigstamt = parseFloat(q) * parseFloat($scope.ledgerigst) / 100;
+                else
+                    $scope.ledgerigstamt = 0;
+            }
+        }
+        $scope.fillledgergstamt = function () {
+            var q = parseFloat($scope.ledgeramt);
+            $scope.ledgercgstamt = 0;
+            $scope.ledgersgstamt = 0;
+            $scope.ledgerigstamt = 0;
+            if ($("#reversecharge").val() == "No") {
+                if ($scope.ledgerigst != null && $scope.ledgerigst != "" && $scope.ledgerigst != "0") {
+                    $scope.ledgerigstamt = parseFloat($scope.ledgeramt) * parseFloat($scope.ledgerigst) / 100;
+                    $scope.ledgercgstamt = 0;
+                    $scope.ledgersgstamt = 0;
+                    $scope.ledgercgst = 0;
+                    $scope.ledgersgst = 0;
+                }
+                if ($scope.ledgercgst != null && $scope.ledgercgst != "" && $scope.ledgercgst != "0") {
+                    $scope.ledgercgstamt = parseFloat($scope.ledgeramt) * parseFloat($scope.ledgercgst) / 100;
+                    $scope.ledgersgstamt = parseFloat($scope.ledgeramt) * parseFloat($scope.ledgercgst) / 100;
+                    $scope.ledgersgst = $scope.ledgercgst;
+                    $scope.ledgerigstamt = 0;
+                    $scope.ledgerigst = 0;
+                }
+            }
+        }
+        $scope.getname = function () {
+            var ser = $("#servicetype").val();
+
+            $http.get("/Invoice/getname?service=" + ser).then(function success(response) {
+                $scope.printname = response.data;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+            });
+        };
+
+    });
+
+
+</script>
+<script language="javascript">
+    $(document).ready(function () {
+        $('.selectpicker').selectpicker({
+            liveSearch: true,
+            showSubtext: true
+        });
+    });
+</script>
+<script>
+    function fill() {
+        var c = $("#pigst").val();
+        if (parseFloat(c) > 0) {
+            $("#pcgst").val(parseFloat(c) / 2);
+            $("#psgst").val(parseFloat(c) / 2)
+        }
+        else {
+            $("#pcgst").val(0);
+            $("#psgst").val(0);
+        }
+    }
+    function fillamt() {
+        var c = $("#popqnt").val();
+        var r = $("#prate").val();
+        if (parseFloat(c) > 0 && parseFloat(r) > 0) {
+            $("#pamt").val(parseFloat(c) * parseFloat(r));
+        }
+        else {
+            $("#pamt").val(0);
+        }
+    }
+    function disigst() {
+        var c = $("#gstapplicable").val();
+        if (c == "No") {
+            $("#pigst").attr("disabled", "disabled");
+            $("#pigst").val("");
+            $("#psgst").val("");
+            $("#pcgst").val("");
+        }
+        else
+            $("#pigst").removeAttr("disabled");
+    }
+    function Fillpro() {
+        var catId = $('#groupname').val();
+        if (catId != '' && catId != "Select") {
+            $.ajax({
+                url: '/Ledger/Fillpro',
+                type: "GET",
+                dataType: "JSON",
+                data: { categoryid: catId },
+                success: function (pro) {
+                    //  $("#optype").html(""); // clear before appending new list
+                    //  $("#optype").append($('<option>Select</option>'));
+
+                    //$.each(pro, function (i, prod) {
+                    //    $("#optype").append(
+                    //        $('<option></option>').val(prod.id).html(prod.subcategoryname));
+                    //});
+                    $("#loptype").val(pro);
+                }
+            });
+        }
+    }
+    function getvoucher() {
+        var catId = $('#organization').val();
+        if (catId != '' && catId != "Select") {
+            $.ajax({
+                url: '/Invoice/Getvoucher',
+                type: "GET",
+                dataType: "JSON",
+                data: { categoryid: catId },
+                success: function (pro) {
+                    $("#vouchertype").html(""); // clear before appending new list
+                    $("#vouchertype").append($('<option value="">Select</option>'));
+
+                    $.each(pro, function (i, prod) {
+                        $("#vouchertype").append(
+                            $('<option></option>').val(prod.id).html(prod.vouchername));
+                    });
+                }
+            });
+        }
+    }
+    function Fillservice() {
+        var catId = $('#servicecategory').val();
+        if (catId == '') {
+            $("#servicetype").empty();
+            $("#servicetype").append($('<option>Select</option>'));
+            $("#servicetype").selectpicker('refresh');
+            $("#servicetype").selectpicker('render');
+        }
+
+        $.ajax({
+            url: '/Invoice/FillServiceType',
+            type: "GET",
+            dataType: "JSON",
+            data: { servicecategory: catId },
+            success: function (pro) {
+                $("#servicetype").html(""); // clear before appending new list
+                $("#servicetype").append($('<option>Select</option>'));
+                $.each(pro, function (i, prod) {
+                    $("#servicetype").append($('<option></option>').val(prod.name).html(prod.name));
+                });
+                $("#servicetype").selectpicker('refresh');
+                $("#servicetype").selectpicker('render');
+            }
+        });
+    }
+</script>
+
+<div id="page-content" ng-app="TestApp" ng-controller="TestCtrl">
+    <form name="myform" class="container-fluid">
+        <div class="row">
+            <div class="card">
+                <div class="card-body row">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+
+                        <div class="panel-title panel-control text-right">
+                            <a href="/Invoice/List">
+                                <i class="glyphicon glyphicon-list text-info"></i><strong> Invoice List </strong>
+                            </a>
+                        </div>
+                        <h3 class="panel-title text-center"><strong> Edit Invoice</strong> </h3>
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <div class="col-md-3">
+                                    @Html.Label("Voucher", htmlAttributes: new { @class = "control-label" })
+                                    @Html.DropDownList("vouchertype", Model.vouchertypelist, new { @class = "form-control", data_ng_model = "vouchertype" })
+                                </div>
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.date, htmlAttributes: new { @class = "control-label" })
+                                    @Html.TextBoxFor(model => model.date, "{0:yyyy-MM-dd}", new { @class = "form-control", @type = "date", ng_required = "true" })
+                                    @Html.ValidationMessageFor(model => model.date, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="control-label">Client Name</label>
+                                    <a data-toggle="modal" href="#responsive">
+                                        ( <i class="fa fa-plus" title="Add New"></i> )
+                                    </a>
+                                    @Html.DropDownList("clientname", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", data_ng_model = "clientname", ng_required = "true", data_ng_change = "data()" })
+                                    @Html.ValidationMessage("clientname", "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.saleledger, htmlAttributes: new { @class = "control-label" })
+                                    <a data-toggle="modal" href="#responsive">
+                                        ( <i class="fa fa-plus" title="Add New"></i> )
+                                    </a>
+                                    @Html.DropDownListFor(model => model.saleledger, new SelectList(Model.saleledgerlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", data_ng_model = "saleledger", ng_required = "true" })
+                                    @Html.ValidationMessageFor(model => model.saleledger, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-md-3">
+                                    @Html.LabelFor(model => model.placesupply, htmlAttributes: new { @class = "control-label " })
+                                    @Html.DropDownListFor(model => model.placesupply, new SelectList(Model.statelist, "Value", "Text"), htmlAttributes: new { @class = "form-control", data_ng_model = "placesupply", data_ng_change = "getgst()" })
+                                    @Html.ValidationMessageFor(model => model.placesupply, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-md-2">
+                                    @Html.LabelFor(model => model.remarks, htmlAttributes: new { @class = "control-label " })
+                                    @Html.TextBoxFor(model => model.remarks, new { @class = "form-control", data_ng_model = "narration" })
+                                    @Html.ValidationMessageFor(model => model.remarks, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="control-label">Reverse Charge</label>
+                                    @Html.DropDownList("reversecharge", new List<SelectListItem> {
+                                        new SelectListItem() {Value="No",Text="No"},
+                                        new SelectListItem() {Value="Yes", Text="Yes"}
+                                    }, new { @class = "form-control", data_ng_model = "reversecharge", data_ng_change = "getgst()" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Service Details</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group row" @*ng-hide="!name.length>0"*@>
+                                    <div class="col-md-2">
+                                        <label class="control-label">Service Category</label>
+                                        @Html.DropDownList("servicecategory", new SelectList(Model.servicecategorylist, "Value", "Text"), "Select", new { @class = "form-control ml-2 mr-2 selectpicker", @onchange = "Fillservice()" })
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="control-label">Service</label>
+                                        @Html.DropDownList("servicetype", new SelectList(Model.servicelist, "Value", "Text"), "Select", new { @class = "form-control ml-2 mr-2 selectpicker", data_ng_model = "servicetype", data_ng_change = "getname()" })
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="control-label">Print Name</label>
+                                        @Html.TextBox("printname", "", new { @class = "form-control", data_ng_model = "printname" })
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="control-label">Remarks</label>
+                                        @Html.TextBox("serviceremarks", "", new { @class = "form-control", data_ng_model = "serviceremarks" })
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="control-label">Fees</label>
+                                        @Html.TextBox("servicefee", "", new { @class = "form-control", data_ng_model = "servicefee", @type = "number", data_ng_blur = "fillgstamt()", @min = "0" })
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <label class="control-label">Disount%</label>
+                                        @Html.TextBox("discount", "", new { @class = "form-control", data_ng_model = "discount", @type = "number", data_ng_blur = "fillgstamt()", @min = "0" })
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="control-label">Amount </label>
+                                        @Html.TextBox("amount", "", new { @class = "form-control", data_ng_model = "amount", @disabled = "disabled" })
+                                    </div>
+                                    <div class="col-md-1" style="width:120px;">
+                                        <label class="control-label">IGST</label> <input ng-model="igst" ng-disabled="ifdis" style="width:35px" ng-blur="fillgstamt11()" maxlength="4" />%
+                                        @Html.TextBox("igstamt", "", new { @class = "form-control", data_ng_model = "igstamt", @type = "number", @min = "0" })
+                                    </div>
+                                    <div class="col-md-1" style="width:120px;">
+                                        <label class="control-label">CGST</label><input ng-model="cgst" ng-disabled="ndis" style="width:35px" ng-blur="fillgstamt12()" maxlength="4" />%
+                                        @Html.TextBox("cgstamt", "", new { @class = "form-control", data_ng_model = "cgstamt", @type = "number", @min = "0" })
+                                    </div>
+                                    <div class="col-md-1" style="width:120px;">
+                                        <label class="control-label">SGST</label> <input ng-model="sgst" style="width:30px" maxlength="4" disabled="disabled" />%
+                                        @Html.TextBox("sgstamt", "", new { @class = "form-control", data_ng_model = "sgstamt", @type = "number", @min = "0", @disabled = "disabled" })
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <label class="control-label">&nbsp;</label>
+                                        <p>
+                                            <input type="button" class="btn btn-xs btn-success" value="Add" ng-click="addPerson()" />
+                                        </p>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <table class="table table-responsible table-striped table-success">
+                                            <thead>
+                                                <tr>
+                                                    <th>S.No</th>
+                                                    <th>Service Name</th>
+                                                    <th>Print Name</th>
+                                                    <th>Fees Amount</th>
+                                                    <th>Remarks</th>
+                                                    <th>Discount</th>
+                                                    <th>Amount</th>
+                                                    <th>CGST (%)</th>
+                                                    <th>CGST Amt</th>
+                                                    <th>SGST (%)</th>
+                                                    <th>SGST Amt</th>
+                                                    <th>IGST (%)</th>
+                                                    <th>IGST Amt</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr ng-repeat="a in arr">
+                                                    <td>{{$index+1}}</td>
+                                                    <td>{{a.servicetype}}</td>
+                                                    <td>{{a.printname}}</td>
+                                                    <td>{{a.servicefee}}</td>
+                                                    <td>{{a.serviceremarks}}</td>
+                                                    <td>{{a.discount}}</td>
+                                                    <td>{{a.amount | number : 2}}</td>
+                                                    <td>{{a.cgst}}</td>
+                                                    <td>{{a.cgstamt | number : 2}}</td>
+                                                    <td>{{a.sgst}}</td>
+                                                    <td>{{a.sgstamt | number : 2}}</td>
+                                                    <td>{{a.igst}}</td>
+                                                    <td>{{a.igstamt | number : 2}}</td>
+                                                    <td>
+                                                        <a class="btn btn-xs" ng-click="editInventory($index)" title="Edit Row"><i class="fa fa-edit"></i></a>
+                                                        <a class="btn btn-xs" ng-click="cancelInventory($index)" title="Cancel Row"><i class="fa fa-close"></i></a>
+                                                        <a class="btn btn-xs delete-record" ng-click="removeRow($index)"><i class="fa fa-trash"></i></a>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <div class="row">
+                            <div class="col-lg-9">
+                                <fieldset>
+                                    <legend>Accounting Effects</legend>
+                                    <div class="form-group row">
+                                        <div class="col-md-2">
+                                            @Html.Label("Ledger", htmlAttributes: new { @class = "control-label" })
+                                            <a data-toggle="modal" href="#responsive3">
+                                                ( <i class="fa fa-plus" title="Add New"></i> )
+                                            </a>
+                                            @Html.DropDownList("ledgereffect", Model.ledgereffectlist, "Select", new { @class = "form-control selectpicker", data_ng_model = "ledgereffect", data_ng_change = "getgst1()" })
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label>Type</label>
+                                            @Html.DropDownList("optype", new List<SelectListItem> {
+                                                                              new SelectListItem() {Value="Dr", Text="-"},
+                                                                               new SelectListItem() {Value="Cr",Text="+"}
+                                                                          }, new { @class = "form-control" })
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="control-label">Amount </label>
+                                            @Html.TextBox("ledgeramt", "", new { @class = "form-control", data_ng_model = "ledgeramt", @type = "number", data_ng_blur = "fillgstamt1()" })
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="control-label">IGST</label> <input ng-model="ledgerigst" style="width:40px" data_ng_blur="fillledgergstamt()" maxlength="4" />%
+                                            @Html.TextBox("ledgerigstamt", "", new { @class = "form-control", data_ng_model = "ledgerigstamt", @type = "number" })
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="control-label">CGST</label> <input ng-model="ledgercgst" style="width:40px" data_ng_blur="fillledgergstamt()" maxlength="4" />%
+                                            @Html.TextBox("ledgercgstamt", "", new { @class = "form-control", data_ng_model = "ledgercgstamt", @type = "number" })
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="control-label">SGST</label> <input ng-model="ledgersgst" style="width:40px" data_ng_blur="fillledgergstamt()" maxlength="4" />%
+                                            @Html.TextBox("ledgersgstamt", "", new { @class = "form-control", data_ng_model = "ledgersgstamt", @type = "number", @disabled = "disabled" })
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="control-label">&nbsp; </label>
+                                            <p>
+                                                <input type="button" class="btn btn-xs btn-success" value="Add" ng-click="addPerson1()" />
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <table class="table table-responsible">
+                                            <thead>
+                                                <tr>
+                                                    <th>S.No</th>
+                                                    <th>Ledger Name</th>
+                                                    <th>Type</th>
+                                                    <th>Amount</th>
+                                                    <th>CGST</th>
+                                                    <th>CGST Amt</th>
+                                                    <th>SGST</th>
+                                                    <th>SGST Amt</th>
+                                                    <th>IGST</th>
+                                                    <th>IGST Amt</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr ng-repeat="a in arr5">
+                                                    <td>{{$index+1}}</td>
+                                                    <td>{{a.ledgername}}</td>
+                                                    <td><span ng-if="a.actype=='Dr'">-</span> <span ng-if="a.actype=='Cr'">+</span> </td>
+                                                    <td>{{a.amt | number : 2}}</td>
+                                                    <td>{{a.cgst}}</td>
+                                                    <td>{{a.cgstamt | number : 2}}</td>
+                                                    <td>{{a.sgst}}</td>
+                                                    <td>{{a.sgstamt | number : 2}}</td>
+                                                    <td>{{a.igst}}</td>
+                                                    <td>{{a.igstamt | number : 2}}</td>
+                                                    <td> <a class="btn btn-xs delete-record" ng-click="removeRow2($index)"><i class="fa fa-trash"></i></a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="row mb-3">
+                                    <label class="col-md-4 col-form-label">Inventory Gross</label>
+                                    <div class="col-md-8">
+                                        @Html.TextBox("Gross", "", new { @class = "form-control", data_ng_model = "gross", disabled = "disabled" })
+                                    </div>
+                                </div>
+                               <div class="row mb-3">
+                                    <label class="col-md-4 col-form-label">Accounting Gross</label>
+                                    <div class="col-md-8">
+                                        @Html.TextBox("accountingGross", "", new { @class = "form-control", data_ng_model = "accountingross", disabled = "disabled" })
+                                    </div>
+                                </div>
+                               <div class="row mb-3">
+                                   <label class="col-md-4 col-form-label">CGST</label>
+                                   <div class="col-md-8">
+                                       @Html.TextBox("totalcgst", "", new { @class = "form-control", data_ng_model = "totalcgst | number : 2", disabled = "disabled" })
+                                   </div>
+                               </div>
+                               <div class="row mb-3">
+                                   <label class="col-md-4 col-form-label">SGST</label>
+                                   <div class="col-md-8">
+                                       @Html.TextBox("totalsgst", "", new { @class = "form-control", data_ng_model = "totalsgst | number : 2", disabled = "disabled" })
+                                   </div>
+                               </div>
+                               <div class="row mb-3">
+                                   <label class="col-md-4 col-form-label">IGST</label>
+                                   <div class="col-md-8">
+                                       @Html.TextBox("totaligst", "", new { @class = "form-control", data_ng_model = "totaligst | number : 2", disabled = "disabled" })
+                                   </div>
+                               </div>
+                               <div class="row mb-3">
+                                   <label class="col-md-4 col-form-label">Grand Total</label>
+                                   <div class="col-md-8">
+                                       @Html.TextBox("grandtotal", "", new { @class = "form-control", data_ng_model = "grandtotal | number : 2", disabled = "disabled" })
+                                   </div>
+                               </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            <div class="row">
+                <div class="col-md-12 widget-holder">
+                    <div class="form-actions">
+                        <div class="form-group row">
+                            <div class="col-md-12 text-center">
+                                <button class="btn btn-success" ng-disabled="!arr.length>0" ng-click="savePerson()" accesskey="s" title="Save (Alt+S)">Save</button>
+                                <a href="@Url.Action("Index","Sales")" class="btn btn-info" accesskey="c" title="Cancel (Alt+C)">Cancel</a>
+                                <a href="@Url.Action("Index","Dashboard")" class="btn btn-danger" accesskey="x" title="Exit (Alt+X)">Exit</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </form>
+    <form name="myform2">
+        <div id="responsive" class="modal fade bg-blue" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                        <h4 class="modal-title">Add Ledger</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="scroller" style="height:530px;" data-always-visible="1" data-rail-visible1="1">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Ledger Name</label>
+                                                <div class="col-md-9">
+                                                    @Html.TextBox("pledgername", "", new { @class = "form-control", data_ng_model = "pledgername", ng_required = "true" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Aliase Name</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("aliasname", "", new { @class = "form-control", data_ng_model = "aliasname" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">Group</label>
+                                                <div class="col-md-4">
+                                                    @Html.DropDownList("groupname", new SelectList(Model.accountgroup, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", @onchange = "Fillpro()", @required = "true" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Address</label>
+                                                <div class="col-md-9">
+                                                    @Html.TextBox("address", "", new { @class = "form-control", data_ng_model = "address" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">City</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("city", "", new { @class = "form-control", data_ng_model = "city" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">State</label>
+                                                <div class="col-md-4">
+                                                    @Html.DropDownList("state", Model.statelist, new { @class = "form-control selectpicker" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Pincode</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("pincode", "", new { @class = "form-control", data_ng_model = "pincode" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">GSTIN</label>
+                                                <div class="col-md-4">
+                                                    @Html.TextBox("gstin", "", new { @class = "form-control", data_ng_model = "gstin" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Pan No</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("panno", "", new { @class = "form-control", data_ng_model = "panno" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">Account Holder Name</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("accountholdername", "", new { @class = "form-control", data_ng_model = "accountholdername" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Bank Account No</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("bankaccountno", "", new { @class = "form-control", data_ng_model = "bankaccountno" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">IFSC</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("ifsc", "", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Bank Branch</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("bankbranch", "", new { @class = "form-control", data_ng_model = "bankbranch" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">Remarks</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("remarks", "", new { @class = "form-control", data_ng_model = "lremarks" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Opening Balance</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("lopbal", "", new { @class = "form-control", data_ng_model = "lopbal" })
+                                                </div>
+                                                <div class="col-md-3">
+                                                    @Html.DropDownList("loptype", new List<SelectListItem> {
+                                                                                      new SelectListItem() {Text="Select",Value=""},
+                                                                                      new SelectListItem() {Value="Dr", Text="Dr"},
+                                                                                      new SelectListItem() {Value="Cr",Text="Cr"}
+                                                                                  }, new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="form-actions">
+                                                <div class="form-group row">
+                                                    <div class="col-md-9 ml-md-auto btn-list">
+                                                        <input type="submit" class="btn btn-success" value="Save" ng-click="myform2.$valid && savePerson2()" />
+                                                        <input class="btn btn-primary" value="Cancel" type="reset" />
+                                                        <button type="button" data-dismiss="modal" class="btn dark btn-outline">Exit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    <form name="myform4">
+        <div id="responsive3" class="modal fade bg-blue" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true"></button>
+                        <h4 class="modal-title">Add Ledger</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="scroller" style="height:530px;" data-always-visible="1" data-rail-visible1="1">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="panel">
+                                        <div class="panel-body">
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Ledger Name</label>
+                                                <div class="col-md-9">
+                                                    @Html.TextBox("apledgername", "", new { @class = "form-control", data_ng_model = "apledgername", ng_required = "true" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Aliase Name</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("aaliasname", "", new { @class = "form-control", data_ng_model = "aaliasname" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">Group</label>
+                                                <div class="col-md-4">
+                                                    @Html.DropDownList("agroupname", new SelectList(Model.accountgroup, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control selectpicker", @onchange = "Fillpro1()", data_ng_model = "agroupname", ng_required = "true" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Address</label>
+                                                <div class="col-md-9">
+                                                    @Html.TextBox("aaddress", "", new { @class = "form-control", data_ng_model = "aaddress" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">City</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("acity", "", new { @class = "form-control", data_ng_model = "acity" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">State</label>
+                                                <div class="col-md-4">
+                                                    @Html.DropDownList("astate", Model.statelist, new { @class = "form-control selectpicker" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Pincode</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("apincode", "", new { @class = "form-control", data_ng_model = "apincode" })
+                                                </div>
+                                                <label class="col-md-2 col-form-label">GSTIN</label>
+                                                <div class="col-md-4">
+                                                    @Html.TextBox("agstin", "", new { @class = "form-control", data_ng_model = "agstin" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Pan No</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("apanno", "", new { @class = "form-control", data_ng_model = "apanno" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">Account Holder Name</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("aaccountholdername", "", new { @class = "form-control", data_ng_model = "aaccountholdername" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Bank Account No</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("abankaccountno", "", new { @class = "form-control", data_ng_model = "abankaccountno" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">IFSC</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("aifsc", "", new { @class = "form-control", data_ng_model = "aifsc" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Bank Branch</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("abankbranch", "", new { @class = "form-control", data_ng_model = "abankbranch" })
+                                                </div>
+                                                <label class="col-md-3 col-form-label">Remarks</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("aremarks", "", new { @class = "form-control", data_ng_model = "alremarks" })
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-md-3 col-form-label">Opening Balance</label>
+                                                <div class="col-md-3">
+                                                    @Html.TextBox("alopbal", "", new { @class = "form-control", data_ng_model = "alopbal" })
+                                                </div>
+                                                <div class="col-md-3">
+                                                    @Html.DropDownList("aloptype", new List<SelectListItem> {
+                                                                                      new SelectListItem() {Text="Select",Value=""},
+                                                                                      new SelectListItem() {Value="Dr", Text="Dr"},
+                                                                                      new SelectListItem() {Value="Cr",Text="Cr"}
+                                                                                  }, new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="form-actions">
+                                                <div class="form-group row">
+                                                    <div class="col-md-9 ml-md-auto btn-list">
+                                                        <input type="submit" class="btn btn-success" value="Save" ng-click="myform4.$valid && savePerson3()" />
+                                                        <input class="btn btn-primary" value="Cancel" type="reset" />
+                                                        <button type="button" data-dismiss="modal" class="btn dark btn-outline">Exit</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

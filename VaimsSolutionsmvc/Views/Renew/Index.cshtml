@@ -1,0 +1,135 @@
+﻿@{
+    ViewBag.Title = "Index";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arr = [];
+        $scope.arrmode = [];
+        $scope.reg = {};
+        
+        $scope.Renew = function (index) {
+            if ($window.confirm("Do you want to Renew: ")) {
+                $scope.reg.clientid = $scope.arrmode[index].clientid;
+                $scope.reg.productid = $scope.arrmode[index].productid;
+                $scope.reg.issuedate = $scope.arrmode[index].issuedate;
+                $scope.reg.expirydate = $scope.arrmode[index].expirydate;
+                $scope.reg.frequency = $scope.arrmode[index].frequency;
+                $scope.reg.amt = $scope.arrmode[index].amt;
+                $scope.reg.activeuser = $scope.arrmode[index].activeuser;
+                
+                $http({
+                    
+                    method: 'POST',
+                    url: '/Renew/Save',
+                    data: '{model:' + JSON.stringify($scope.reg) +'}'
+                }).then(function success(response) {
+                    if (response.data == 1) {
+                        alert('Data Save Successfully...!');
+                    }
+                    else if (response.data == 2) {
+                        alert('Salary Already Generated. Entries Not Saved.');
+                    }
+                    else
+                        alert('Data Not Save');
+                    //window.location.reload();
+                }, function error(response) {
+                    // alert('Opps! Something went wrong!');
+                });
+            }
+        };
+
+        $scope.getdata = function () {
+            var id = $("#productid").val();
+            $http.get("/Renew/clientdata/" + id).then(function success(response) {
+                $scope.arrmode = response.data;
+                console.table(response.data);
+            }, function error(response) {
+                alert('error')
+            })
+        }
+
+    });
+</script>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Renew Client Service</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-3">
+                            @Html.Label("productid", htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("productid", new SelectList(Model.productlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.productid", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.productid.$touched && myForm.productid.$error.required">Client Name Is Requried</span>
+                        </div>
+                        <div class="col-md-4 mt-4">
+                            <button class="btn btn-primary" ng-click="getdata()" formnovalidate="formnovalidate">Get</button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <table class="table table-responsible" role="grid">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Client</th>
+                                    <th>Product</th>
+                                    <th>Issue date</th>
+                                    <th>Expiry</th>
+                                    <th>Renew date</th>
+                                    <th>Expiry date</th>
+                                    <th>Frequency</th>
+                                    <th>Amount</th>
+                                    <th>Active user</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="a in arrmode">
+                                    <td>{{$index+1}}</td>
+                                    <td>{{a.clientname}}</td>
+                                    <td>{{a.productname}}</td>
+                                    <td>{{a.issuedate| jsonDate:'dd-MMM-yyyy'}}</td>
+                                    <td>{{a.expirydate| jsonDate:'dd-MMM-yyyy'}}</td>
+                                    <td><input class="form-control" ng-model="a.issuedate" type="date" /></td>
+                                    <td><input class="form-control" ng-model="a.expirydate" type="date" /></td>
+                                    <td>
+                                        <select ng-model="a.frequency" class="form-control" ng-init="a.frequency">
+                                            <option value="">Select</option>
+                                            <option value="One Time">One Time</option>
+                                            <option value="Yearly">Yearly</option>
+                                            <option value="Quarterly">Quarterly</option>
+                                            <option value="Monthly">Monthly</option>
+                                        </select>
+                                    </td>
+                                    <td><input class="form-control" ng-model="a.amt" /></td>
+                                    <td><input class="form-control" ng-model="a.activeuser" /></td>
+                                    <td><a class="btn btn-success" ng-click="Renew($index)">Renew</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

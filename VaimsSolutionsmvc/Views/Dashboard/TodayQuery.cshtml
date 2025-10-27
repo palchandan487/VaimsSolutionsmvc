@@ -1,0 +1,88 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script src="~/Scripts/FileSaver.js" type="text/javascript"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.reg = {};
+        $scope.arr = [];
+
+        $scope.getdata = function () {
+            $http.get("/Dashboard/getdata2").then(function success(response) {
+                $scope.arr = response.data;
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.getdata();
+
+    });
+
+</script>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Today Website Query</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="row">
+               
+                <div class="col-12 row">
+                    <div class="card">
+                        <div class="card-body" style="overflow-x:scroll">
+                            <div class="form-group">
+                                <div class="table-responsive" id="listview">
+                                    <table class="table table-bordered table-condensed">
+                                        <thead>
+                                            <tr>
+                                                <th>S.No</th>
+                                                <th>Name</th>
+                                                <th>Phone</th>
+                                                <th>Email</th>
+                                                <th>Message</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-repeat="a in arr">
+                                                <td>{{$index+1}}</td>
+                                                <td>{{a.name}}</td>
+                                                <td>{{a.phone}}</td>
+                                                <td>{{a.email}}</td>
+                                                <td>{{a.message}}</td>
+                                                <td>{{a.created_date | jsonDate:'dd-MMM-yyyy HH:mm' }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+</div>

@@ -1,0 +1,41 @@
+﻿@model ThreadManufacture.Models.StockCategory
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div id="page-content">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model=>model.id)
+                    <div class="form-horizontal bv-form">
+                        <div class="card-body">
+                            <h3><strong>Edit Stock Category</strong></h3>
+
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.category, htmlAttributes: new { @class = "control-label col-md-3" })
+                                <div class="col-md-9">
+                                    @Html.EditorFor(model => model.category, new { htmlAttributes = new { @class = "form-control" } })
+                                    @Html.ValidationMessageFor(model => model.category, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel-footer">
+                            <div class="form-group">
+                                <div class="col-md-12 text-center">
+                                    <input type="submit" value="Update" class="btn btn-success" formaction="@Url.Action("Update","StockCategory")" />
+                                    <input type="submit" value="Exit" formnovalidate class="btn btn-danger" formaction="@Url.Action("Index","StockCategory")" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

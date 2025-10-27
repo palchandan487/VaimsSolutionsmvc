@@ -1,0 +1,47 @@
+﻿@model IEnumerable<VaimsSolutionsmvc.Models.Contact>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Contact List</h4>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+
+                <h4 class="card-title">Contact</h4>
+                <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.name)</th>
+                        <th>@Html.DisplayNameFor(model => model.email)</th>
+                        <th>@Html.DisplayNameFor(model => model.phone)</th>
+                        <th>@Html.DisplayNameFor(model => model.message)</th>
+                        <th>@Html.DisplayNameFor(model => model.created_date)</th>
+                        <th>Action</th>
+                    </tr>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.email)</td>
+                            <td>@Html.DisplayFor(modelItem => item.phone)</td>
+                            <td>@Html.DisplayFor(modelItem => item.message)</td>
+                            <td>@Html.DisplayFor(modelItem => item.created_date)</td>
+                            <td>@Html.ActionLink("Delete", "Delete", new { id = item.id }) </td>
+                        </tr>
+                    }
+
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+

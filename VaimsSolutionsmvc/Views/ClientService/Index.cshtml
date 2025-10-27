@@ -1,0 +1,309 @@
+﻿@model VaimsSolutionsmvc.Models.ClientService
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arr = [];
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/ClientService/Save',
+                data: '{model:' + JSON.stringify($scope.arr) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Client Service is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Client Service already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+                });
+            $scope.Savebtn = "Save";
+        };
+        $scope.removeRow = function (index) {
+            //Find the record using Index from Array.
+            //var name = $scope.arr[index].address;
+            if ($window.confirm("Do you want to delete: ")) {
+                //Remove the item from Array using Index.
+                $scope.arr.splice(index, 1);
+            }
+        };
+       
+        $scope.getdata = function () {
+            $("#Panel1").hide();
+            $scope.arr = [];
+            $scope.arrmode = [];
+            var id = $("#clientid").val();
+            if (id > 0) {
+                $http.get("/ClientService/get/" + id).then(function success(response) {
+                    $scope.arrmode = response.data;
+                    $("#Panel1").show();
+                }, function error(response) {
+                    //alert('error');
+                });
+            }
+            else {
+                alert("Please Select Client");
+            }
+        }
+        $scope.addPerson = function () {
+                var myobj = {
+                    //ledgernamecr: $scope.ledgernamecr,
+                    clientname: $("#clientid option:selected").text(),
+                    productname: $("#productid option:selected").text(),
+                    packagename: $("#packageid option:selected").text(),
+                    clientid: $("#clientid").val(),
+                    productid: $("#productid").val(),
+                    packageid: $("#packageid").val(),
+                    startdate: $("#startdate").val(),
+                    issuedate: $("#issuedate").val(),
+                    expirydate: $("#expirydate").val(),
+                    frequency: $("#frequency").val(),
+                    amt: $("#amt").val(),
+                    activeuser: $("#activeuser").val(),
+                    clientaccess: $("#clientaccess").val()
+                    // narrationcr: $scope.narrationcr
+                }
+            $scope.arr.push(myobj);
+            $scope.clientid = '';
+                $("#clientid").val('');
+                $("#clientid").selectpicker('refresh');
+            $("#clientid").selectpicker('render');
+            $scope.productid = '';
+            $("#productid").val('');
+            $("#productid").selectpicker('refresh');
+            $("#productid").selectpicker('render');
+                // $scope.narrationcr = '';
+            }
+        
+    });
+</script>
+
+<script>
+    function getpakcagedata() {
+        var pck = $('#packageid').val();
+        $.ajax({
+            url: '/ClientRegistration/Fillpackagedata',
+            type: "GET",
+            dataType: "JSON",
+            data: { pck: pck },
+            success: function (pro) {
+                alert(pro[0].activeuser);
+                $("#activeuser").val(pro[0].activeuser);
+                $("#clientaccess").val(pro[0].clientaccess);
+                $("#amt").val(pro[0].price);
+            }
+        });
+    }
+    function Fillpackage() {
+        var catId = $('#productid').val();
+
+        $.ajax({
+            url: '/ClientRegistration/Fillpackage',
+            type: "GET",
+            dataType: "JSON",
+            data: { categoryid: catId },
+            success: function (pro) {
+                $("#packageid").html("");
+                $("#packageid").append($('<option value="">Select All</option>'));// clear before appending new list
+                $.each(pro, function (i, prod) {
+                    $("#packageid").append(
+
+                        $('<option></option>').val(prod.id).html(prod.name));
+                });
+                $("#packageid").selectpicker();
+                $("#packageid").selectpicker("render");
+                $("#packageid").selectpicker("refresh");
+            }
+
+        });
+    }
+</script>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Client Service</h4>
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","ClientService")">Client Service List</a></li>
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.clientid, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.DropDownList("clientid", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2"})
+                            <span class="text-danger" ng-show="myForm.clientid.$touched && myForm.clientid.$error.required">Client Name Is Requried</span>
+                        </div>
+                        <div class="col-md-4 mt-4">
+                            <button class="btn btn-primary" ng-click="getdata()" formnovalidate="formnovalidate" >Get</button>
+                        </div>
+                    </div>
+                    <div id="Panel1" style="display:none;">
+                        <div class="row">
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.productid, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.DropDownList("productid", new SelectList(Model.productlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control", data_ng_model = "reg.productid", data_ng_required = "true", @onchange = "Fillpackage()" })
+                                <span class="text-danger" ng-show="myForm.productid.$touched && myForm.productid.$error.required">Product Name Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.packageid, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.DropDownList("packageid", new SelectList(Model.packagelist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control", @Onchange = "getpakcagedata()", data_ng_model = "reg.packageid" })
+                                <span class="text-danger" ng-show="myForm.packageid.$touched && myForm.packageid.$error.required">Package Name Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.startdate, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("startdate", new { htmlAttributes = new { @class = "form-control", @type = "date", data_ng_model = "reg.startdate", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.startdate.$touched && myForm.startdate.$error.required">Start Date Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.issuedate, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("issuedate", new { htmlAttributes = new { @class = "form-control", @type = "date", data_ng_model = "reg.issuedate", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.issuedate.$touched && myForm.issuedate.$error.required">Issue Date Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.expirydate, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.Editor("expirydate", new { htmlAttributes = new { @class = "form-control", @type = "date", data_ng_model = "reg.expirydate", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.expirydate.$touched && myForm.expirydate.$error.required">Expiry Date Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.activeuser, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.activeuser, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.activeuser", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.activeuser.$touched && myForm.activeuser.$error.required">Active User Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.clientaccess, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.clientaccess, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.clientaccess", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.clientaccess.$touched && myForm.clientaccess.$error.required">Active User Is Requried</span>
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.frequency, htmlAttributes: new { @class = "control-label col-md-6" })
+                                @Html.DropDownListFor(model => model.frequency, new List<SelectListItem> {
+                                        new SelectListItem() {Value="", Text="Select"},
+                                        new SelectListItem() {Value="Monthly", Text="Monthly"},
+                                        new SelectListItem() {Value="Quarterly", Text="Quarterly"},
+                                        new SelectListItem() {Value="Yearly", Text="Yearly"},
+                                        new SelectListItem() {Value="One Time",Text="One Time"}
+                                }, new { @class = "form-control", data_ng_required = "true", data_ng_model = "reg.frequency" })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.amt, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.amt, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.amt", data_ng_required = "true" } })
+                                <span class="text-danger" ng-show="myForm.amt.$touched && myForm.amt.$error.required">Amount Is Requried</span>
+                            </div>
+                            <div class="col-md-4 mt-4">
+                                <button class="btn btn-info" ng-click="addPerson()">ADD</button>
+                            </div>
+                        </div>
+                    <div class="col-md-12">
+                        <table class="table table-responsible" role="grid">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Client</th>
+                                    <th>Product</th>
+                                    <th>Package</th>
+                                    <th>Start date</th>
+                                    <th>Issue date</th>
+                                    <th>Expiry date</th>
+                                    <th>Frequency</th>
+                                    <th>Amount</th>
+                                    <th>Active user</th>
+                                    <th>Client Access</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="a in arr">
+                                    <td>{{$index+1}}</td>
+                                    <td>{{a.clientname}}</td>
+                                    <td>{{a.productname}}</td>
+                                    <td>{{a.packagename}}</td>
+                                    <td>{{a.startdate}}</td>
+                                    <td>{{a.issuedate}}</td>
+                                    <td>{{a.expirydate}}</td>
+                                    <td>{{a.frequency}}</td>
+                                    <td>{{a.amt}}</td>
+                                    <td>{{a.activeuser}}</td>
+                                    <td>{{a.clientaccess}}</td>
+                                    <td>
+                                        <a class="btn btn-xs delete-record" ng-click="removeRow($index)"><i class="fa fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn-success" ng-click="savedata()">{{Savebtn}}</button>
+                    <a href="/Dashboard" class="btn btn-danger">Exit</a>
+                    </div>
+                </form>
+                <div class="col-md-12">
+                    <table class="table table-responsible" role="grid">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Client</th>
+                                <th>Product</th>
+                                <th>Package</th>
+                                <th>Start date</th>
+                                <th>Issue date</th>
+                                <th>Expiry date</th>
+                                <th>Frequency</th>
+                                <th>Amount</th>
+                                <th>Active User</th>
+                                <th>Client Access</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="a in arrmode">
+                                <td>{{$index+1}}</td>
+                                <td>{{a.clientname}}</td>
+                                <td>{{a.productname}}</td>
+                                <td>{{a.packagename}}</td>
+                                <td>{{a.startdate | jsonDate:'dd-MMM-yyyy' }}</td>
+                                <td>{{a.issuedate | jsonDate:'dd-MMM-yyyy'}}</td>
+                                <td>{{a.expirydate | jsonDate:'dd-MMM-yyyy'}}</td>
+                                <td>{{a.frequency}}</td>
+                                <td>{{a.amt}}</td>
+                                <td>{{a.activeuser}}</td>
+                                <td>{{a.clientaccess}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

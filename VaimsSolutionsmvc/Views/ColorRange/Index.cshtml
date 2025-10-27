@@ -1,0 +1,146 @@
+﻿@model VaimsSolutionsmvc.Models.ColorRange
+
+@{
+    ViewBag.Title = "Color Range";
+}
+<link href="~/assets/libs/spectrum-colorpicker2/spectrum.min.css" rel="stylesheet" type="text/css"/>
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $scope.reg.colorcode = $("#colorpicker-default").val();
+
+            $http({
+                method: 'POST',
+                url: '/ColorRange/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Color Range Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Day Range already exist");
+                    $scope.Savebtn = "Save";
+                }
+            }, function error(response) {
+                alert('Opps! Something went wrong!');
+            });
+        };
+        $scope.getdate = function () {
+            $http.get("/ColorRange/List").then(function success(response) {
+                $scope.arrmode = response.data;
+                console.table(response.data);
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.removeRow = function (id) {
+            if (window.confirm('Are You Sure want to delete?')) {
+                $http({
+                    method: 'Post',
+                    url: '/ColorRange/Delete',
+                    data: '{id:' + JSON.stringify(id) + '}'
+                }).then(function success(response) {
+                    if (response.data > 0) {
+                        alert('Color Range is Deleted.');
+                        window.location.reload();
+                    }
+                    else {
+                        alert('Color Range is not deleted');
+                    }
+                }, function error(response) {
+                    alert('not deleted');
+                })
+            }
+        };
+        $scope.edit = function (id) {
+            window.location = "/ColorRange/Edit/" + id;
+        };
+        $scope.getdate();
+    });
+</script>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Color Range</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-6">
+        <form name="myForm">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.dayfrom, htmlAttributes: new { @class = "control-label col-md-2" })
+                            @Html.EditorFor(model => model.dayfrom, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.dayfrom", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.dayfrom.$touched && myForm.dayfrom.$error.required">Day From Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.dayto, htmlAttributes: new { @class = "control-label col-md-2" })
+                            @Html.EditorFor(model => model.dayto, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.dayto", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.dayto.$touched && myForm.dayto.$error.required">Day To Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.colorcode, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <input type="text" class="form-control" id="colorpicker-default" required="required" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <button class="btn btn-primary" ng-click="myForm.$valid && savedata()">{{Savebtn}}</button>
+                            <a href="@Url.Action("Index","Dashboard")" class="btn btn-danger" accesskey="x" title="Exit (Alt+X)">Exit</a>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body" style="overflow-x:scroll">
+                        <h4 class="card-title">Color Range List</h4>
+                        <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                            <tr>
+                                <th>Day From</th>
+                                <th>To</th>
+                                <th>Color Code</th>
+                                <th>ACTION</th>
+                            </tr>
+                            <tr ng-repeat="a in arrmode">
+                                <td>{{a.dayfrom}}</td>
+                                <td>{{a.dayto}}</td>
+                                <td>{{a.colorcode}}</td>
+                                <td>
+                                    <a class="btn btn-xs delete-record" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                                    <a class="btn btn-xs delete-record" ng-click="removeRow(a.id)"><i class="fa fa-trash"></i></a>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

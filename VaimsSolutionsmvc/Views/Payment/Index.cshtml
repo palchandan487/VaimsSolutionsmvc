@@ -1,0 +1,152 @@
+﻿@model VaimsSolutionsmvc.Models.Payment
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arr = [];
+        $scope.arr1 = [];
+        $("#clientid").on("change", function () {
+                var clientid = $("#clientid").val();
+            $http.get("/Payment/get?clientid=" + clientid).then(function success(response) {
+                $scope.invoicamount =response.data;
+            }, function error(response) {
+                alert('error')
+            });
+            
+        });
+
+        $scope.savedata = function () {
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+            $scope.reg.clientid = $("#clientid").val();
+            $http({
+                method: 'POST',
+                url: '/Payment/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Payment is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Payment already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+
+       
+    });
+</script>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Add Payment</h4>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.clientid, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.DropDownListFor(model => model.clientid, new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.clientid", data_ng_required = "true", data_ng_change = "getdata()" })
+                            <span class="text-danger" ng-show="myForm.clientid.$touched && myForm.clientid.$error.required">Client Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.date, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.date, new { htmlAttributes = new { @class = "form-control", @type = "date", data_ng_model = "reg.date", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.date.$touched && myForm.date.$error.required">Date Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.Label("Due Amount", htmlAttributes: new { @class = "control-label col-md-4" })
+                            <input class="form-control" disabled type="number" ng-model="invoicamount" />
+                        </div>
+
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.paidamt, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.paidamt, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.paidamt", data_ng_required = "true",data_ng_change="getdata()" } })
+                            <span class="text-danger" ng-show="myForm.paidamt.$touched && myForm.paidamt.$error.required">Paid Amount Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.discount, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.discount, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.discount" } })
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.Label("mode", htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("mode", new List<SelectListItem> {
+                                                                                      new SelectListItem() {Value="", Text="Select"},
+                                                                                      new SelectListItem() {Value="Cash", Text="Cash"},
+                                                                                      new SelectListItem() {Value="Bank",Text="Bank"}
+                                                                             }, new { @class = "form-control select2", data_ng_required = "true", data_ng_model = "reg.mode",@onchange= "norchange()" })
+                            <span class="text-danger" ng-show="myForm.mode.$touched && myForm.mode.$error.required">Mode Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.remarks, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.remarks, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.remarks" } })
+                        </div>
+                        <div class="row" id="bank" style="display:none">
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.bankname, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.bankname, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.bankname", data_ng_required = "true" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.bankchequeno, htmlAttributes: new { @class = "control-label col-md-4" })
+                                @Html.EditorFor(model => model.bankchequeno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.bankchequeno", @type = "number" } })
+                            </div>
+                            <div class="mb-3 col-md-4">
+                                @Html.LabelFor(model => model.chequedate, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.chequedate, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.chequedate", data_ng_required = "true", @type = "date" } })
+                            </div>
+                            <div class="mb-3 col-md-12">
+                                @Html.LabelFor(model => model.refno, htmlAttributes: new { @class = "control-label col-md-12" })
+                                @Html.EditorFor(model => model.refno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.refno", data_ng_required = "true" } })
+                            </div>
+                        </div>
+
+                    </div>
+                        <div class="form-group">
+                            <div class="col-md-offset-2 col-md-10">
+                                <button class="btn btn-success" ng-click="savedata()">{{Savebtn}}</button>
+                                <a href="@Url.Action("Index","Dashboard")" class="btn btn-danger">Exit</a>
+                            </div>
+                        </div>
+</form>
+            </div>
+        </div>
+    </div>
+</div>    
+<script>
+    function norchange() {
+        if ($("#mode").val() == 'Bank') {
+            $("#bank").show();
+        } else {
+            $("#bank").hide();
+        }
+    }
+
+</script>

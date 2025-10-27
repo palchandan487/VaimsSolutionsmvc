@@ -1,0 +1,138 @@
+﻿@model VaimsSolutionsmvc.Models.Product
+
+@{
+    ViewBag.Title = "Edit";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+            $scope.reg.id=@Model.id;
+            $http({
+                method: 'POST',
+                url: '/Product/Update',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Product is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location = "/Product/List";
+                }
+                else {
+                    alert("Product already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+        
+    });
+</script>
+<Script>
+    function Fill2() {
+        var catId = $('#category').val();
+        if (catId == '') {
+            $("#subcategory").empty();
+            $("#subcategory").append($('<option>Select</option>'));
+            $("#subcategory").selectpicker('refresh');
+            $("#subcategory").selectpicker('render');
+        }
+        $.ajax({
+            url: '/Product/subcategoryget',
+            type: "GET",
+            dataType: "JSON",
+            data: { category: catId },
+            success: function (pro) {
+                $("#subcategory").html("");
+                $("#subcategory").append($('<option>Select</option>'));
+                $.each(pro, function (i, prod) {
+                    console.log(prod);
+                    $("#subcategory").append($('<option></option>').val(prod.id).html(prod.subcategoryname));
+                });
+            }
+        });
+    }
+</Script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Edit Product</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","Product")">Product List</a></li>
+
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    @Html.HiddenFor(model => model.id)
+                    <div class="row">
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.category, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownList("category", new SelectList(Model.categorylist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.category", data_ng_required = "true", @onchange = "Fill2()", data_ng_init = "reg.category='" + Model.category+ "'" })
+                            <span class="text-danger" ng-show="myForm.category.$touched && myForm.category.$error.required">Category Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.subcategory, htmlAttributes: new { @class = "control-label col-md-8" })
+                            @Html.DropDownList("subcategory", new SelectList(Model.subcategorylist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.subcategory", data_ng_required = "true", data_ng_init = "reg.subcategory='" + Model.subcategory + "'" })
+                            <span class="text-danger" ng-show="myForm.subcategory.$touched && myForm.subcategory.$error.required">subcategory Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.name", data_ng_init = "reg.name='" + Model.name + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.name.$touched && myForm.name.$error.required">Name Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.monthlyamt, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.monthlyamt, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.monthlyamt", data_ng_init = "reg.monthlyamt='" + Model.monthlyamt + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.monthlyamt.$touched && myForm.monthlyamt.$error.required">Monthly Amount Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.yearlyamt, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.yearlyamt, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.yearlyamt", data_ng_init = "reg.yearlyamt='" + Model.yearlyamt + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.yearlyamt.$touched && myForm.yearlyamt.$error.required">Yearly Amount Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-12">
+                            @Html.LabelFor(model => model.description, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.description, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.description", data_ng_init = "reg.description='" + Model.description + "'" } })
+                        </div>
+
+
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <button class="btn btn-primary" ng-click="myForm.$valid && savedata()">{{Savebtn}}</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+﻿@model VaimsSolutionsmvc.Models.ClientService
+
+@{
+    ViewBag.Title = "List";
+}
+@*<script src="~/Scripts/angular.js"></script>*@
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.getdata = function () {
+            $http.get("/ClientService/getclient").then(function success(response) {
+                $scope.arrmode = response.data;
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.getdata();
+        $scope.Search = function () {
+            $scope.arr = [];
+            $http.get("/ClientService/searchdata?clientid=" + $("#clientid").val()).then(function success(response) {
+                $scope.arrmode = response.data;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+                $scope.ShowLoader = false;
+            });
+        }
+        $scope.edit = function (id) {
+            window.location = "/ClientService/Edit/" + id;
+        }
+    });
+</script>
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Client Service List</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="mb-3 col-md-3">
+                        @Html.Label("clientid", htmlAttributes: new { @class = "control-label col-md-6" })
+                        @Html.DropDownList("clientid", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.productid", data_ng_required = "true" })
+                    </div>
+                    <div class="col-md-4 mt-4">
+                        <button class="btn btn-primary" ng-click="Search()" formnovalidate="formnovalidate">Search</button>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <tr>
+                            <th>Client</th>
+                            <th>Product</th>
+                            <th>Package</th>
+                            <th>Start Date</th>
+                            <th>Issue Date</th>
+                            <th>Expiry Date</th>
+                            <th>Active User</th>
+                            <th>Client Access</th>
+                            <th>Frequency</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                        <tr ng-repeat="a in arrmode">
+                            <td>{{a.clientname}}</td>
+                            <td>{{a.productname}}</td>
+                            <td>{{a.packagename}}</td>
+                            <td>{{a.startdate | jsonDate:'dd-MMM-yyyy'}}</td>
+                            <td>{{a.issuedate | jsonDate:'dd-MMM-yyyy'}}</td>
+                            <td>{{a.expirydate | jsonDate:'dd-MMM-yyyy'}}</td>
+                            <td>{{a.activeuser}}</td>
+                            <td>{{a.clientaccess}}</td>
+                            <td>{{a.frequency}}</td>
+                            <td>{{a.amt}}</td>
+                            <td>{{a.clientstatus}}</td>
+                            <td>
+                                <a class="btn btn-xs" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,232 @@
+﻿@model VaimsSolutionsmvc.Models.TicketRaise
+
+@{
+    ViewBag.Title = "SearchClient";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script src="~/Scripts/FileSaver.js" type="text/javascript"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.reg = {};
+        $scope.regdata = {};
+        $scope.regstatus = {};
+        $scope.arr = [];
+        $scope.paymentstatus = "Paid";
+
+        $scope.Search = function () {
+            $scope.arr = [];
+            var phoneno = $("#phoneno").val();
+            var regid = $("#regid").val();
+            var email = $("#email").val();
+            $scope.ShowLoader = true;
+            $http.get("/TicketRaise/searchdata?phoneno=" + phoneno + "&email=" + email + "&regid=" + regid).then(function success(response) {
+                $scope.arr = response.data;
+                $scope.ShowLoader = false;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+                $scope.ShowLoader = false;
+            });
+        }
+
+        $scope.statusid = function (clientname, product,clientid,productid) {
+            
+            $scope.regstatus.clientname = clientname;
+            $scope.regstatus.product = product;
+            $scope.regstatus.productid = productid;
+            $scope.regstatus.clientid = clientid;
+            
+        };
+        $scope.savestatus = function () {
+
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+            $http({
+                method: 'POST',
+                url: '/TicketRaise/Save',
+                data: '{model:' + JSON.stringify($scope.regstatus) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Ticket Raise is Saved Successfully.");
+                    var file = $scope.myFile;
+                    var fdata = new FormData();
+                    fdata.append('file', file);
+                    fdata.append("pid", response.data);
+                    $http({
+                        method: "post",
+                        url: "/TicketRaise/ImageSave",
+                        data: fdata,
+                        transformRequest: angular.identity,
+                        headers: { 'Content-Type': undefined }
+                        // dataType: "json",
+                    }).then(function success(response) {
+
+                    }, function error(response) {
+                    });
+
+
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Ticket Raise already exist");
+                }
+            }, function error(response) {
+                alert('Opps! Something went wrong!');
+            });
+            $scope.Savebtn = "Save";
+        };
+
+    });
+
+    app.directive('fileModel', ['$parse',
+
+        function ($parse) {
+
+            return {
+
+                restrict: 'A',
+
+                link: function (scope, element, attrs) {
+
+                    var model = $parse(attrs.fileModel);
+
+                    var modelSetter = model.assign;
+
+                    element.bind('change', function () {
+
+                        scope.$apply(function () {
+
+                            modelSetter(scope, element[0].files[0]);
+
+                        });
+
+                    });
+
+                }
+
+            };
+
+        }
+
+    ]);
+
+</script>
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Ticket Raise Generate</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+                <div class="form-group row">
+                    <label class="control-label col-md-1">Registration Id</label>
+                    <div class="col-md-2">
+                        @Html.Editor("regid", new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <label class="control-label col-md-1">Email</label>
+                    <div class="col-md-2">
+                        @Html.DropDownList("email", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2" })
+                    </div>
+                    <label class="control-label col-md-1">Phone</label>
+
+                    <div class="col-md-2">
+                        @Html.DropDownList("phoneno", new SelectList(Model.moblielist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2" })
+                    </div>
+
+                    <div class="col-md-2">
+                        <button class="btn btn-primary" ng-click="Search()">Search</button>
+                        <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="X" title="Exit(ALT+X)">Exit</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="table-responsive" id="listview">
+                        <table class="table table-bordered table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Client Name</th>
+                                    <th>Email</th>
+                                    <th>Phone Number</th>
+                                    <th>Product</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="a in arr">
+                                    <td>{{$index+1}}</td>
+                                    <td>{{a.clientname}}</td>
+                                    <td>{{a.email}}</td>
+                                    <td>{{a.phoneno}}</td>
+                                    <td>{{a.product }}</td>
+                                    <td><a title="Ticket Generate" data-bs-toggle="modal" data-bs-target=".bs-example-modal-center" ng-click="statusid(a.clientname,a.product,a.clientid,a.productid)"><i class="bx bx-check-shield"></i></a>
+                                    <a href="/profile/Index/{{a.clientid}}" title="Profile" target="_blank"><i class="fa fa-user"></i></a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-example-modal-center" tabindex="-1" style="position:absolute;margin-top:50px" role="dialog" aria-hidden="true">
+        <div class="modal-dialog ">
+            <div class="modal-content row p-2">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ticket Generate</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form name="myForm1">
+                    <div class="modal-body row">
+                        <input class="form-control " disabled type="hidden" ng-model="regstatus.clientid" />
+                        <input class="form-control " disabled type="hidden" ng-model="regstatus.productid" />
+                        <div class="row">
+                            <div class="col-6">
+                                <label> Client Name</label>
+                                <input class="form-control" disabled type="text" ng-model="regstatus.clientname" />
+                            </div>
+                            <div class="col-6">
+                                <label> Product</label>
+                                <input class="form-control" type="text" disabled ng-model="regstatus.product" />
+                            </div>
+                            <div class="col-6">
+                                <label> Problem</label>
+                                <input class="form-control" ng-model="regstatus.problem" type="text" placeholder="Enter Problem......." ng-required="true" />
+                                <span class="text-danger" ng-show="myForm1.regstatus.problem.$touched && myForm1.regstatus.problem.$error.required">Problem Is Requried</span>
+                            </div>
+                            <div class="col-6">
+                                <label> Photo</label>
+                                <input type="file" id="photo" file-model="myFile" />
+                            </div>
+                            <div class="col-12">
+                                <label>Remark</label>
+                                <input class="form-control" type="text" ng-model="regstatus.remarks" placeholder="Enter Remarks......." />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-primary waves-effect waves-light col-3" ng-click="savestatus()">Save</button>
+                    </div>
+                </form>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div>
+</div>
+

@@ -1,0 +1,341 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Vaims Solutions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta content="Vaims Solutions" name="author" />
+    <link rel="shortcut icon" href="~/assets/images/va-logo.png" />
+    <link href="~/assets/css/bootstrap.min.css" id="bootstrap-style" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
+    <link href="~/assets/libs/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/js/jquery-1.11.2.min.js")"></script>
+    <script src="@Url.Content("~/js/jquery.validate.js")"></script>
+    <script src="@Url.Content("~/js/jquery.validate.min.js")"></script>
+    <script src="@Url.Content("~/js/jquery.validate.unobtrusive.min.js")"></script>
+</head>
+<body data-sidebar="dark">
+    <!-- Begin page -->
+    <div id="layout-wrapper">
+        <header id="page-topbar">
+            <div class="navbar-header">
+                <div class="d-flex">
+                    <!-- LOGO -->
+                    <div class="navbar-brand-box">
+                        <a href="@Url.Action("Index","Dashboard")" class="logo logo-dark">
+                            <span class="logo-sm">
+                                <img src="~/assets/images/va-logo.png" alt="" height="22" />
+                            </span>
+                            <span class="logo-lg">
+                                <img src="~/assets/images/va-logo.png" alt="" height="22" />
+                            </span>
+                        </a>
+                        <a href="@Url.Action("Index","Dashboard")" class="logo logo-light">
+                            <span class="logo-sm">
+                                <img src="~/assets/images/va-logo.png" alt="" height="22" style="background-color:white;border-radius:50%" />
+                            </span>
+                            <span class="logo-lg">
+                                <img src="~/assets/images/va-logo.png" style="background-color:white;border-radius:50%" alt="" height="25" />
+                                <h4 class="text-white">Vaims Solutions</h4>
+                            </span>
+                        </a>
+                    </div>
+
+                    <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect" id="vertical-menu-btn">
+                        <i class="fa fa-fw fa-bars" style="padding-top:20px"></i>
+                    </button>
+
+                </div>
+
+                <div class="d-flex">
+
+                    <div class="dropdown d-inline-block d-lg-none ms-2">
+                        <button type="button" class="btn header-item noti-icon waves-effect" id="page-header-search-dropdown"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="mdi mdi-magnify"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0"
+                             aria-labelledby="page-header-search-dropdown">
+
+                            <form class="p-3">
+                                <div class="form-group m-0">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="Search ..." aria-label="Recipient's username">
+                                        <div class="input-group-append">
+                                            <button class="btn btn-primary" type="submit"><i class="mdi mdi-magnify"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="dropdown d-inline-block">
+                    </div>
+                </div>
+
+                <div class="dropdown d-inline-block">
+                    <button type="button" class="btn header-item waves-effect" id="page-header-user-dropdown"
+                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <img class="rounded-circle header-profile-user" src="~/assets/images/User.png" alt="images">
+                        <span class="d-none d-xl-inline-block ms-1" key="t-henry">
+                            @if (Request.IsAuthenticated)
+                            {
+                                <strong id="usernamevalue">@Html.Encode(User.Identity.Name)</strong>
+                            }
+                            else
+                            {
+                                Response.Redirect("~/User/Index");
+                            }
+                        </span>
+                        <i class="mdi mdi-chevron-down d-none d-xl-inline-block"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <!-- item-->
+                        <a class="dropdown-item" href="#"><i class="bx bx-user font-size-16 align-middle me-1"></i> <span key="t-profile">Change Password</span></a>
+                        <div class="dropdown-divider"></div>
+                        <a href="~/User/Logout" class="dropdown-item text-danger">
+                            <i class="bx bx-power-off font-size-16 align-middle me-1 text-danger"></i> <span key="t-logout"></span>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+                @*<div class="dropdown d-inline-block">
+                        <button type="button" class="btn header-item noti-icon right-bar-toggle waves-effect">
+                            <i class="bx bx-cog bx-spin"></i>
+                        </button>
+                    </div>*@
+            </div>
+        </header>
+        <!-- ========== Left Sidebar Start ========== -->
+        <div class="vertical-menu">
+            <div data-simplebar class="h-100">
+                <!--- Sidemenu -->
+                <div id="sidebar-menu">
+                    <!-- Left Menu Start -->
+                    <ul class="metismenu list-unstyled" id="side-menu">
+                        <li>
+                            <a href="@Url.Action("Index","Dashboard")" class="waves-effect">
+                                <i class="bx bx-home-circle"></i><span class="badge rounded-pill bg-info float-end"></span>
+                                <span key="t-dashboards">Dashboards</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                                <i class="bx bx-layout"></i>
+                                <span key="t-charts">Masters</span>
+                            </a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                <li>
+                                    <a href="@Url.Action("Index","Organization")" key="t-default">
+                                        <i class="mdi mdi-family-tree"></i>
+                                        <span key="t-layouts">Organization</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","Organization")" key="t-default">
+                                        <i class="mdi mdi-family-tree"></i>
+                                        <span key="t-layouts">Organization List</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ProductCategory")" key="t-default">
+                                        <i class="bx bxs-package"></i>
+                                        <span key="t-layouts">Category</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","subcategory")" key="t-default">
+                                        <i class="bx bxs-package"></i>
+                                        <span key="t-layouts">subcategory</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","Product")" key="t-default">
+                                        <i class="bx bx-store"></i>
+                                        <span key="t-layouts">Add Product</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","Product")" key="t-default">
+                                        <i class="bx bx-receipt"></i>
+                                        <span key="t-layouts">Product List</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","staff")" key="t-default">
+                                        <i class="bx bx-user-pin"></i>
+                                        <span key="t-layouts">Add Staff</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","Staff")" key="t-default">
+                                        <i class="bx bxs-user-detail"></i>
+                                        <span key="t-layouts">Staff List</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ClientRegistration")" key="t-default">
+                                        <i class="bx bx-user-circle"></i>
+                                        <span key="t-layouts">Add Client</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","ClientRegistration")" key="t-default">
+                                        <i class='bx bxs-user-detail'></i>
+                                        <span key="t-layouts">Client List</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Index","ClientService")" key="t-default">
+                                <i class="dripicons-view-thumb"></i>
+                                <span key="t-layouts">Add Client Service</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("List","ClientService")" key="t-default">
+                                <i class="dripicons-view-list-large"></i>
+                                <span key="t-layouts">Client Service List</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Index","Renew")" key="t-default">
+                                <i class="bx bx-task"></i>
+                                <span key="t-layouts">Renew Service</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Index","Ticketraise")" key="t-default">
+                                <i class="dripicons-ticket"></i>
+                                <span key="t-layouts">Ticket Raise</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Assign","Ticketraise")" key="t-default">
+                                <i class="dripicons-ticket"></i>
+                                <span key="t-layouts">Ticket Assign</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("Index","Invoice")" key="t-default">
+                                <i class="bx bx-rupee"></i>
+                                <span key="t-layouts">Add Invoice</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                                <i class="bx bxs-bar-chart-alt-2"></i>
+                                <span key="t-charts">Reports</span>
+                            </a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                <li>
+                                    <a href="@Url.Action("Index","Contact")" class="waves-effect">
+                                        <i class="bx bx-home-circle"></i><span class="badge rounded-pill bg-info float-end"></span>
+                                        <span key="t-dashboards">Website Query</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","Ticketraise")" key="t-default">
+                                        <i class="mdi mdi-view-split-vertical"></i>
+                                        <span key="t-layouts">Ticket Raise List</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ReportClient")" key="t-default">
+                                        <i class="bx bxs-report"></i>
+                                        <span key="t-layouts">Client Report</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ReportExpiry")" key="t-default">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <span key="t-layouts">Expiry Report</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ReportDueDate")" key="t-default">
+                                        <i class="mdi mdi-view-split-vertical"></i>
+                                        <span key="t-layouts">Due Date</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("List","Invoice")" key="t-default">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <span key="t-layouts">Invoice Report</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("Index","ReportIssue")" key="t-default">
+                                        <i class="fas fa-clipboard-list"></i>
+                                        <span key="t-layouts">Issue Report</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="javascript: void(0);" class="has-arrow waves-effect">
+                                <i class="bx bx-cog"></i>
+                                <span key="t-charts">Setting</span>
+                            </a>
+                            <ul class="sub-menu" aria-expanded="false">
+                                <li>
+                                    <a href="@Url.Action("Index","ColorRange")" class="waves-effect">
+                                        <i class="bx bx-mail-send"></i><span class="badge rounded-pill bg-info float-end"></span>
+                                        <span key="t-dashboards">Color Range</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Sidebar -->
+            </div>
+        </div>
+        <!-- Left Sidebar End -->
+        <!-- ============================================================== -->
+        <!-- Start right Content here -->
+        <!-- ============================================================== -->
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+                <!-- container-fluid -->
+            </div>
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            2019 © Vaims Solution pvt. ltd.
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-sm-end d-none d-sm-block">
+                                Design & Developed by Vaims Solutions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <!-- end main content-->
+    </div>
+    <!-- END layout-wrapper -->
+    <!-- JAVASCRIPT -->
+    <script src="~/assets/libs/jquery/jquery.min.js"></script>
+    <script src="~/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/libs/metismenu/metisMenu.min.js"></script>
+    <script src="~/assets/libs/simplebar/simplebar.min.js"></script>
+    <script src="~/assets/libs/node-waves/waves.min.js"></script>
+    <!-- dashboard init -->
+    @*<script src="~/assets/js/pages/dashboard.init.js"></script>*@
+    <script src="~/assets/libs/select2/js/select2.min.js"></script>
+    <!-- App js -->
+    <script src="~/assets/libs/spectrum-colorpicker2/spectrum.min.js"></script>
+    <script src="~/assets/js/pages/form-advanced.init.js"></script>
+    <script src="~/assets/js/app.js"></script>
+</body>
+</html>

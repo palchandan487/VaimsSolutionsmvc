@@ -1,0 +1,243 @@
+﻿@model VaimsSolutionsmvc.Models.duedate
+
+@{
+    ViewBag.Title = "Report Due Date";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.reg = {};
+        $scope.regdata = {};
+        $scope.regstatus = {};
+        $scope.arr = [];
+        $scope.paymentstatus = "Paid";
+
+        $scope.Search = function () {
+            $scope.arr = [];
+            var clientid = $("#clientid").val();
+            var productid = $("#productid").val();
+            var month = $("#month").val();
+            $scope.ShowLoader = true;
+            $http.get("/ReportDuedate/searchdata?clientid=" + clientid + "&productid=" + productid + "&month=" + month).then(function success(response) {
+                $scope.arr = response.data;
+                $scope.ShowLoader = false;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+                $scope.ShowLoader = false;
+            });
+        }
+        $scope.getdata = function () {
+            $http.get("/ReportDuedate/getdata").then(function success(response) {
+                $scope.arr = response.data;
+            }, function error(response) {
+                alert('error');
+            })
+        }
+
+        //$scope.statusid = function (id,amount) {
+        //    $scope.currentid = id;
+        //    $scope.regstatus.amount = amount;
+        //    $http.get("/ReportDuedate/getpaiddata?id=" + id).then(function success(response) {
+        //        $scope.regstatus = response.data;
+        //        response.data.amount = $scope.regstatus.amount;
+        //        response.data.paidamount = $scope.regstatus.paidamount;
+        //        response.data.discount = $scope.regstatus.discount;
+        //        response.data.date = $scope.regstatus.date;
+        //        response.data.mode = $scope.regstatus.mode;
+        //        response.data.remarks = $scope.regstatus.remarks;
+        //        response.data.bankname = $scope.regstatus.bankname;
+        //        response.data.chequeno = $scope.regstatus.chequeno;
+        //        response.data.chequedate = $scope.regstatus.chequedate;
+        //        response.data.refno = $scope.regstatus.refno;
+        //        }, function error(response) {
+        //            // alert('Error occured while fetching list...');
+        //        });
+        //};
+        $scope.getdata();
+        //$scope.savestatus = function () {
+            
+        //    $scope.Savebtn = "Please wait...!";
+        //    $scope.isDisabled = true;
+        //    if (($scope.regstatus.amount - ($scope.regstatus.paidamount + $scope.regstatus.discount)) == 0) {
+        //        $scope.regstatus.status = "Paid";
+        //    }
+        //    else {
+        //        $scope.regstatus.status= "Unpaid";
+        //    }
+        //    $scope.regstatus.id = $scope.currentid;
+        //    $http({
+        //        method: 'POST',
+        //        url: '/ReportDuedate/Savepayment',
+        //        data: '{model:' + JSON.stringify($scope.regstatus) + '}'
+        //    }).then(function success(response) {
+        //        if (response.data > 0) {
+        //            alert("Amount Paid Successfully");
+        //            $scope.Savebtn = "Save";
+        //            window.location.reload();
+        //        }
+        //    }, function error(response) {
+        //        alert('Opps! Something went wrong!');
+        //    });
+        //    $scope.Savebtn = "Save";
+        //};
+
+    });
+
+</script>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Report Duedate</h4>
+        </div>
+    </div>
+</div>
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+                <div class="form-group row">
+                    <label class="control-label col-md-1">Client</label>
+                    <div class="col-md-2">
+                        @Html.DropDownList("clientid", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.clientid" })
+                    </div>
+                    <label class="control-label col-md-1">Product</label>
+
+                    <div class="col-md-2">
+                        @Html.DropDownList("productid", new SelectList(Model.productlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.productid" })
+                    </div>
+                    <label class="control-label col-md-1">Month View</label>
+                    <div class="col-md-2">
+                        <input type="month" id="month" data-date-format="MM YYYY" class="form-control col-md-1" ng-model="reg.month" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary" ng-click="Search()">Search</button>
+                        <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="X" title="Exit(ALT+X)">Exit</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="table-responsive" id="listview">
+                        <table class="table table-bordered table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Client Name</th>
+                                    <th>Product Name</th>
+                                    <th>Frequency</th>
+                                    <th>Start Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="a in arr">
+                                    <td>{{$index+1}}</td>
+                                    <td>{{a.clientname}}</td>
+                                    <td>{{a.productname}}</td>
+                                    <td>{{a.frequency}}</td>
+                                    <td>{{a.startdate| jsonDate:'dd-MMM-yyyy' }}</td>
+                                    <td>{{a.amount }}</td>
+                                    <td>{{a.clientstatus}}</td>
+                                    @*<td ><button class="mdi waves-effect waves-light btn" style="font-size:20px" ng-class="{'mdi-book-check-outline text-success':(a.amount-(a.paidamount + a.discount))== '0','mdi-book-cancel-outline text-danger':(a.amount-(a.paidamount+a.discount))!='0'}" type="button" data-bs-toggle="modal" data-bs-target=".bs-example-modal-center" ng-click="statusid(a.id,a.amount)"></button></td>*@
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @*<div class="modal fade bs-example-modal-center" tabindex="-1" style="position:absolute;margin-top:50px" role="dialog" aria-hidden="true">
+            <div class="modal-dialog ">
+                <div class="modal-content row p-2">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Payment</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form name="myForm1" novalidate>
+                        <div class="modal-body row">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label> Amount</label>
+                                    <input class="form-control" disabled type="number" ng-model="regstatus.amount" />
+                                </div>
+                                <div class="col-6">
+                                    <label> Amount Paid <span class="text-danger">*</span> </label>
+                                    <input class="form-control" name="paidamount" ng-model="regstatus.paidamount" type="number" placeholder="Enter Amount......." min="0" ng-required="true" />
+                                    <span class="text-danger" ng-show="myForm1.paidamount.$touched && myForm1.paidamount.$error.required">Amount Is Requried</span>
+                                </div>
+                                <div class="col-6">
+                                    <label>Discount</label>
+                                    <input class="form-control" ng-model="regstatus.discount" type="number" placeholder="Enter discount......." />
+                                </div>
+                                <div class="col-6">
+                                    <label>Pay Mode <span class="text-danger">*</span></label>
+                                    <select class="form-control col-9" name="mode" ng-model="regstatus.mode" ng-required="true" Onchange="norchange()" id="mode">
+                                        <option value="">Select</option>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Bank">Bank</option>
+                                    </select>
+                                    <span class="text-danger" ng-show="myForm1.mode.$touched && myForm1.mode.$error.required">Mode Is Requried</span>
+                                </div>
+                                <div class="col-6">
+                                    <label>Date <span class="text-danger">*</span></label>
+                                    <input class="form-control" name="date" type="date" ng-model="regstatus.date" placeholder="Enter Date......." ng-required="true" />
+                                    <span class="text-danger" ng-show="myForm1.date.$touched && myForm1.date.$error.required">Date Is Requried</span>
+                                </div>
+                                <div class="row" id="bank" style="display:none">
+                                    <div class="col-6">
+                                        <label>Bank Name</label>
+                                        <input class="form-control" ng-model="regstatus.bankname" placeholder="Enter Bank Name......." />
+                                    </div>
+                                    <div class="col-6">
+                                        <label>Cheque No</label>
+                                        <input class="form-control" ng-model="regstatus.chequeno" placeholder="Enter Cheque Number......." />
+                                    </div>
+                                    <div class="col-6">
+                                        <label>Cheque Date</label>
+                                        <input class="form-control" type="date" ng-model="regstatus.chequedate" placeholder="Enter Cheque Date......." />
+                                    </div>
+                                    <div class="col-6">
+                                        <label>Ref. No</label>
+                                        <input class="form-control" type="text" ng-model="regstatus.refno" placeholder="Enter Ref No......." />
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label>Remark</label>
+                                    <input class="form-control" type="text" ng-model="regstatus.remarks" placeholder="Enter Remarks......." />
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-12 text-center">
+                            <button type="button" class="btn btn-primary waves-effect waves-light col-3" ng-click="myForm1.$valid && savestatus()">Save</button>
+                        </div>
+                    </form>
+                </div><!-- /.modal-content -->
+            </div><!-- /.modal-dialog -->
+        </div>*@
+    </div>
+    </div>
+@*<script>
+    function norchange() {
+        if ($("#mode").val() == 'Bank') {
+            $("#bank").show();
+        } else {
+            $("#bank").hide();
+        }
+    }
+
+</script>*@

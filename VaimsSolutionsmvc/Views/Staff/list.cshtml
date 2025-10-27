@@ -1,0 +1,51 @@
+﻿@model VaimsSolutionsmvc.Models.Staff
+
+@{
+    ViewBag.Title = "List";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Staff List</h4>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body" style="overflow-x:scroll">
+                <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.name)</th>
+                        <th>@Html.DisplayNameFor(model => model.address)</th>
+                        <th>@Html.DisplayNameFor(model => model.city)</th>
+                        <th>@Html.DisplayNameFor(model => model.state)</th>
+                        <th>@Html.DisplayNameFor(model => model.pincode)</th>
+                        <th>@Html.DisplayNameFor(model => model.mobile)</th>
+                        <th>@Html.DisplayNameFor(model => model.email)</th>
+                        <th>@Html.DisplayNameFor(model => model.status)</th>
+                        <th>Action</th>
+                    </tr>
+
+                    @foreach (var item in (IEnumerable<VaimsSolutionsmvc.Models.Staff>)ViewBag.Name)
+                    {
+                        <tr>
+                            <td>@Html.DisplayFor(modelItem => item.name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.address)</td>
+                            <td>@Html.DisplayFor(modelItem => item.city)</td>
+                            <td>@Html.DisplayFor(modelItem => item.state)</td>
+                            <td>@Html.DisplayFor(modelItem => item.pincode)</td>
+                            <td>@Html.DisplayFor(modelItem => item.mobile)</td>
+                            <td>@Html.DisplayFor(modelItem => item.email)</td>
+                            <td>@Html.DisplayFor(modelItem => item.status)</td>
+                            <td>
+                                @Html.ActionLink(" ", "Edit", new { id = item.id }, new { @class = "btn btn-success btn-sm fa fa-pencil-alt" })
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

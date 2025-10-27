@@ -1,0 +1,154 @@
+﻿@model ThreadManufacture.Models.StockCategory
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.reg = {};
+        $scope.getdata = function () {
+            $http.get("/StockCategory/List").then(function success(response) {
+                $scope.arrmode = response.data;
+                console.table(response.data);
+            }, function error(response) {
+                alert('error')
+            })
+        }
+        $scope.Search = function () {
+            $scope.arr = [];
+            var category = $("#categoryname").val();
+            $scope.ShowLoader = true;
+            $http.get("/StockGroup/searchdata?category=" + category).then(function success(response) {
+                $scope.arrmode = response.data;
+                $scope.ShowLoader = false;
+            }, function error(response) {
+                // alert('Error occured while fetching list...');
+                $scope.ShowLoader = false;
+            });
+        }
+        $scope.removeRow = function (id) {
+            if (window.confirm('Are You Sure want to delete?')) {
+                $http({
+                    method: 'Post',
+                    url: '/StockCategory/Delete',
+                    data: '{id:' + JSON.stringify(id) + '}'
+                }).then(function success(response) {
+                    if (response.data > 0) {
+                        alert('Stock Category is deleted');
+                        window.location.reload();
+                    }
+                    else {
+                        alert('Stock Category is not deleted');
+                    }
+                }, function error(response) {
+                    alert('not deleted');
+                })
+            }
+        };
+        $scope.edit = function (id) {
+            window.location = "/StockCategory/Edit/" + id;
+        };
+        $scope.savedata = function () {
+            alert("oops");
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+
+            $http({
+                method: 'POST',
+                url: '/StockCategory/Save',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Stock Category is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location.reload();
+                }
+                else {
+                    alert("Stock Category already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+                });
+            $scope.Savebtn = "Save";
+        };
+        $scope.getdata();
+    });
+</script>
+<div id="page-content">
+    <div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+        <div class="col-md-6">
+            <div class="card">
+                <form name="myForm">
+                <div class="form-horizontal bv-form">
+                    <div class="card-body">
+                        <h3><strong>Stock Category</strong></h3>
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.category, htmlAttributes: new { @class = "control-label col-md-3" })
+                            <div class="col-md-9">
+                                @Html.EditorFor(model => model.category, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.category", data_ng_required = "true" } })
+                                @Html.ValidationMessageFor(model => model.category, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="panel-footer">
+                        <div class="form-group">
+                            <div class="col-md-12 text-center">
+                                <button class="btn btn-success" ng-click="myForm.$valid && savedata()">{{Savebtn}}</button>
+                                <input type="reset" value="Cancel" formnovalidate class="btn btn-primary" accesskey="c" title="Cancel (Alt+C)" />
+                                <input type="submit" value="Exit" formnovalidate class="btn btn-danger" formaction="@Url.Action("Index","Dashboard")" accesskey="x" title="Exit (Alt+X)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3><strong>Category List</strong></h3>
+                    <div class="form-group row">
+                        <label class="control-label col-md-2">Stock Category</label>
+                        <div class="col-md-3">
+                            @Html.DropDownList("categoryname", new SelectList(Model.categorylist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.clientid" })
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary" ng-click="Search()">Search</button>
+                            <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="X" title="Exit(ALT+X)">Exit</a>
+                        </div>
+                    </div>
+                    <br />
+                    <table class="table table-bordered dt-responsive nowrap w-100">
+                        <tr>
+                            <th>Category</th>
+                            <th>Action</th>
+                        </tr>
+                        <tr ng-repeat="a in arrmode">
+                            <td>{{a.category}}</td>
+                            <td>
+                                <a class="btn btn-xs delete-record" ng-click="removeRow(a.id)"><i class="fa fa-trash"></i></a>
+                                <a class="btn btn-xs delete-record" ng-click="edit(a.id)"><i class="fas fa-pencil-alt"></i></a>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

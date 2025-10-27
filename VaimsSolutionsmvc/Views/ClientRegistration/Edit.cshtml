@@ -1,0 +1,187 @@
+﻿@model VaimsSolutionsmvc.Models.ClientRegistration
+
+@{
+    ViewBag.Title = "Edit";
+}
+<script src="~/Scripts/angular.js"></script>
+<script src="~/Scripts/angular.min.js"></script>
+<script>
+    var app = angular.module('TestApp', []).filter('jsonDate', ['$filter', function ($filter) {
+        return function (input, format) {
+            return (input)
+                ? $filter('date')(parseInt(input.substr(6)), format)
+                : '';
+        };
+    }]);
+
+    app.controller("TestCtrl", function ($scope, $http, $window) {
+        $scope.Savebtn = "Save";
+        $scope.isDisabled = false;
+        $scope.arrmode = [];
+
+        $scope.savedata = function () {
+            
+            $scope.Savebtn = "Please wait...!";
+            $scope.isDisabled = true;
+            $scope.reg.id =@Model.id;
+            $scope.reg.state = $("#state").val();
+            $http({
+                method: 'POST',
+                url: '/ClientRegistration/Update',
+                data: '{model:' + JSON.stringify($scope.reg) + '}'
+            }).then(function success(response) {
+                if (response.data > 0) {
+                    alert("Client Registration is Saved Successfully");
+                    $scope.Savebtn = "Save";
+                    window.location = "/ClientRegistration/List";
+                }
+                else {
+                    alert("Client Registration already exist");
+                }
+            }, function error(response) {
+                 alert('Opps! Something went wrong!');
+            });
+        };
+        //$scope.getdate = function () {
+        //    $http.get("/PackagePlan/List").then(function success(response) {
+        //        $scope.arrmode = response.data;
+        //        console.table(response.data);
+        //    }, function error(response) {
+        //        alert('error')
+        //    })
+        //}
+        //$scope.removeRow = function (id) {
+        //    $http({
+        //        method: 'Post',
+        //        url: '/PackagePlan/Delete',
+        //        data: '{id:' + JSON.stringify(id) + '}'
+        //    }).then(function success(response) {
+        //        if (response.data > 0) {
+        //            alert('data is deleted');
+        //        }
+        //        else {
+        //            alert('data is not deleted');
+        //        }
+        //    }, function error(response) {
+        //        alert('not deleted');
+        //    })
+        //};
+        //$scope.edit = function (id) {
+        //    window.location = "/PackagePlan/Edit/" + id;
+        //};
+        //$scope.getdate();
+    });
+</script>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Edit Client</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="@Url.Action("List","ClientRegistration")">Client Registration List</a></li>
+
+                </ol>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row" ng-app="TestApp" ng-controller="TestCtrl">
+    <div class="col-xl-12">
+
+        <div class="card">
+            <div class="card-body">
+                <form name="myForm">
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.name, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.name, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.name", data_ng_init = "reg.name='" + Model.name + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.name.$touched && myForm.name.$error.required">Name Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.address, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.address, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.address", data_ng_init = "reg.address='" + Model.address + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.address.$touched && myForm.address.$error.required">Address Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.city, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.city, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.city", data_ng_init = "reg.city='" + Model.city + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.city.$touched && myForm.city.$error.required">City Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.state, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownListFor(model => model.state, new SelectList(Model.statelist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2", data_ng_model = "reg.state", data_ng_init = "reg.state='" + Model.state + "'", data_ng_required = "true" })
+                            <span class="text-danger" ng-show="myForm.state.$touched && myForm.state.$error.required">State Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.pincode, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.pincode, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.pincode", @type = "number", data_ng_init = "reg.pincode='" + Model.pincode + "'", @max = "999999", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.pincode.$touched && myForm.pincode.$error.required">Pincode Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.phoneno, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.phoneno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.phoneno", @type = "number", data_ng_init = "reg.phoneno='" + Model.phoneno + "'", @max = "9999999999", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.phoneno.$touched && myForm.phoneno.$error.required">Phone Number Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.whatsappno, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.whatsappno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.whatsappno", @type = "number", data_ng_init = "reg.whatsappno='" + Model.whatsappno + "'", @max = "9999999999" } })
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.gstno, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.gstno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.gstno", data_ng_init = "reg.gstno='" + Model.gstno + "'" } })
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.panno, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.panno, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.panno", data_ng_init = "reg.panno='" + Model.panno + "'", data_ng_required = "true" } })
+                            <span class="text-danger" ng-show="myForm.panno.$touched && myForm.panno.$error.required">PAN Number Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.email, htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.EditorFor(model => model.email, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.email", data_ng_init = "reg.email='" + Model.email + "'" } })
+                        </div>
+
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.domainname, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.domainname, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.domainname", data_ng_required = "true", data_ng_init = "reg.domainname='" + Model.domainname + "'" } })
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.Label("Status", htmlAttributes: new { @class = "control-label col-md-6" })
+                            @Html.DropDownListFor(model => model.status, new List<SelectListItem> {
+                                new SelectListItem() {Value="", Text="Select"},
+                                new SelectListItem() {Value="Active", Text="Active"},
+                                new SelectListItem() {Value="Deactive", Text="Deactive"}
+                            }, new { @class = "form-control select2", data_ng_required = "true", data_ng_model = "reg.status", data_ng_init = "reg.status='" + Model.status + "'" })
+                        </div>
+
+                    </div>
+                    <h3>Contact Person</h3>
+                    <div class="row">
+
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.contactperson, htmlAttributes: new { @class = "control-label col-md-4" })
+                            @Html.EditorFor(model => model.contactperson, new { htmlAttributes = new { @class = "form-control", data_ng_model = "reg.contactperson", data_ng_required = "true", data_ng_init = "reg.contactperson='" + Model.contactperson + "'" } })
+                            <span class="text-danger" ng-show="myForm.contactperson.$touched && myForm.contactperson.$error.required">Contact Person Name Is Requried</span>
+                        </div>
+                        <div class="mb-3 col-md-4">
+                            @Html.LabelFor(model => model.personno, htmlAttributes: new { @class = "control-label col-md-8" })
+                            @Html.EditorFor(model => model.personno, new { htmlAttributes = new { @class = "form-control", @type = "number", data_ng_model = "reg.personno", data_ng_required = "true", data_ng_init = "reg.personno='" + Model.personno + "'" } })
+                            <span class="text-danger" ng-show="myForm.personno.$touched && myForm.personno.$error.required">Contact Person Number Is Requried</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <button class="btn btn-primary" ng-click="myForm.$valid && savedata()">{{Savebtn}}</button>
+                            <a href="@Url.Action("Index","Dashboard")" class="btn btn-danger">Exit</a>
+                        </div>
+                    </div>
+                </form>
+                    </div>
+                      </div>
+</div>
+</div>

@@ -1,0 +1,83 @@
+﻿@model VaimsSolutionsmvc.Models.ClientRegistration
+
+@{
+    ViewBag.Title = "List";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+            <h4 class="mb-sm-0 font-size-18">Client List</h4>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                @using (Ajax.BeginForm("List", "ClientRegistration", new AjaxOptions { HttpMethod = "POST" }))
+                {
+                    <div class="row mb-3">
+                        <label class="control-label col-md-1">Client</label>
+                        <div class="col-md-3">
+                            @Html.DropDownList("clientid", new SelectList(Model.clientlist, "Value", "Text"), "Select", htmlAttributes: new { @class = "form-control select2"})
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="submit" class="btn btn-primary" value="Search" />
+                            <a href='@Url.Action("Index", "Dashboard")' class="btn btn-danger" accesskey="X" title="Exit(ALT+X)">Exit</a>
+                        </div>
+                    </div>
+                }
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-condensed">
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.clientid)</th>
+                                <th>@Html.DisplayNameFor(model => model.name)</th>
+                                <th>@Html.DisplayNameFor(model => model.address)</th>
+                                <th>@Html.DisplayNameFor(model => model.city)</th>
+                                <th>@Html.DisplayNameFor(model => model.state)</th>
+                                <th>@Html.DisplayNameFor(model => model.pincode)</th>
+                                <th>@Html.DisplayNameFor(model => model.phoneno)</th>
+                                <th>@Html.DisplayNameFor(model => model.whatsappno)</th>
+                                <th>@Html.DisplayNameFor(model => model.email)</th>
+                                <th>@Html.DisplayNameFor(model => model.gstno)</th>
+                                <th>@Html.DisplayNameFor(model => model.panno)</th>
+                                <th>@Html.DisplayNameFor(model => model.databasename)</th>
+                                <th>@Html.DisplayNameFor(model => model.domainname)</th>
+                                <th>@Html.DisplayNameFor(model => model.databaseuser)</th>
+                                <th>@Html.DisplayNameFor(model => model.contactperson)</th>
+                                <th>@Html.DisplayNameFor(model => model.personno)</th>
+                                <th>Action</th>
+                            </tr>
+
+                            @foreach (var item in (IEnumerable<VaimsSolutionsmvc.Models.ClientRegistration>)ViewBag.Name)
+                            {
+                                <tr>
+                                    <td><a href="/Profile/Index?id=@item.id" target="_blank">@Html.DisplayFor(modelItem => item.clientid)</a></td>
+                                    <td>@Html.DisplayFor(modelItem => item.name)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.address)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.city)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.state)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.pincode)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.phoneno)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.whatsappno)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.email)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.gstno)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.panno)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.databasename)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.domainname)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.databaseuser)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.contactperson)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.personno)</td>
+                                    <td>
+                                        @Html.ActionLink(" ", "Edit", new { id = item.id }, new { @class = "btn btn-success btn-sm fa fa-pencil-alt" })
+                                    </td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+            </div>
+            </div>
+        </div>
+    </div>
